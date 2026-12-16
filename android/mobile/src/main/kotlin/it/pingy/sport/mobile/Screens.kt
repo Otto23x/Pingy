@@ -31,6 +31,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -112,7 +113,7 @@ internal fun PhoneRoot(tab: Tab, open: String?, matches: List<MatchRecord>, onTa
                     selected = tab == t,
                     onClick = { onTab(t) },
                     icon = { Icon(t.icon(), contentDescription = null) },
-                    label = { Text(t.label, maxLines = 1, fontSize = 11.sp) },
+                    label = { Text(t.label, maxLines = 1, softWrap = false, fontSize = 10.sp, letterSpacing = 0.sp) },
                 )
             }
         },
@@ -182,7 +183,7 @@ private fun KV(k: String, v: String, color: Color? = null) {
 @Composable
 private fun Stat(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
     Column(modifier.clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 14.dp, vertical = 12.dp)) {
-        Text(value, style = MaterialTheme.typography.headlineMedium, color = color, maxLines = 1)
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = color, maxLines = 1, softWrap = false)
         Text(label, style = MaterialTheme.typography.bodySmall, color = Tone.muted, maxLines = 1)
     }
 }
@@ -611,6 +612,11 @@ private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) = Filt
     selected = selected,
     onClick = onClick,
     label = { Text(label) },
+    colors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    ),
     leadingIcon = if (selected) { { Icon(RIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp)) } } else null,
 )
 

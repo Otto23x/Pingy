@@ -58,7 +58,7 @@ import kotlinx.coroutines.tasks.await
 import java.io.File
 import java.util.UUID
 
-enum class Screen { HOME, SPORT, FORMAT, SERVE, LIVE, SUMMARY, WARMUP, DRILL_PICK, DRILL, SETTINGS, CALIBRATE }
+enum class Screen { WELCOME, HOME, SPORT, FORMAT, SERVE, LIVE, SUMMARY, WARMUP, DRILL_PICK, DRILL, SETTINGS, CALIBRATE }
 
 /** Stato mostrato dall'interfaccia. "version" cambia a ogni punto, per far ripartire i timer delle domande. */
 data class UiState(
@@ -153,6 +153,8 @@ object Session {
         runCatching { prefs.getString("model", null)?.let { model = PingyJson.decodeFromString(PersonalModel.serializer(), it) } }
         settingsT = prefs.getLong("settingsT", 0L)
         profileT = prefs.getLong("profileT", 0L)
+        // primo avvio: si chiede polso e mano, a meno che il profilo non sia già arrivato dal telefono
+        if (!prefs.getBoolean("welcomed", false) && profileT == 0L) _state.update { it.copy(screen = Screen.WELCOME) }
         restoreLive()
         scope.launch { pullFromPhone() }
     }
@@ -203,6 +205,12 @@ object Session {
             }
         }
     }
+    fun finishWelcome() {
+        app.getSharedPreferences("pingy", Context.MODE_PRIVATE).edit().putBoolean("welcomed", true).apply()
+        if (profileT == 0L) updateProfile { it }
+        go(Screen.HOME)
+    }
+
     fun go(s: Screen) = _state.update { it.copy(screen = s, message = null) }
     fun chooseSport(s: Sport) = _state.update { it.copy(sport = s, screen = Screen.FORMAT) }
     fun chooseFormat(f: MatchFormat) = _state.update { it.copy(format = f, screen = Screen.SERVE) }

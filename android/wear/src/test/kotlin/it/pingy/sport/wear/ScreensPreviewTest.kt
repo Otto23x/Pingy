@@ -31,6 +31,7 @@ class ScreensPreviewTest {
         return UiState(screen = Screen.LIVE, sport = Sport.TENNIS, format = tennis, view = lm.view(), hr = 142, strokeCount = 87, pointsPlayed = lm.points.size)
     }
 
+    @Test fun benvenuto() = shot("00-benvenuto", UiState(screen = Screen.WELCOME))
     @Test fun home() = shot("01-home", UiState())
     @Test fun sport() = shot("02-sport", UiState(screen = Screen.SPORT))
     @Test fun formato() = shot("03-formato", UiState(screen = Screen.FORMAT, sport = Sport.TENNIS))
@@ -39,6 +40,10 @@ class ScreensPreviewTest {
         val f = Presets.forSport(Sport.TABLE_TENNIS).first().format
         val lm = Samples.live(f, 14, 5)
         shot("05-partita-pingpong", UiState(screen = Screen.LIVE, sport = Sport.TABLE_TENNIS, format = f, view = lm.view(), hr = 131, pointsPlayed = lm.points.size))
+    }
+    @Test fun partitaPressione() {
+        val lm = Samples.live(tennis, 60, 8, 0.7)
+        shot("04b-partita-tiebreak", UiState(screen = Screen.LIVE, sport = Sport.TENNIS, format = tennis, view = lm.view(), hr = 158, strokeCount = 140, pointsPlayed = lm.points.size))
     }
     @Test fun pausa() = shot("06-pausa", liveState(37).copy(paused = true))
     @Test fun come() = shot("07-come-punto-mio", liveState(37).copy(askHowFor = Side.ME))

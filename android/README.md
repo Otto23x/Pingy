@@ -42,22 +42,22 @@ I colpi si leggono solo se l'orologio sta sul braccio che impugna la racchetta.
 **Una partita**
 
 1. Partita → sport → formato → chi batte.
-2. Quando fai punto tu, tocca la metà **sinistra** dello schermo. Quando lo fa l'avversario, la metà **destra**.
-3. Se è attivo, compare "come è finito": vincente, errore forzato, errore gratuito, già scritti dal punto di vista giusto. Se non tocchi niente sparisce da solo.
-4. Hai sbagliato a segnare? **Tieni premuto** su una metà: l'ultimo punto viene annullato.
-5. **Doppio tocco**: l'orologio vibra il punteggio, senza guardarlo.
-6. Al cambio campo compare un riepilogo di tre righe.
-7. A fine partita compare il riepilogo: tocca Salva. Per fermarti prima, scorri da sinistra verso destra.
+2. Quando fai punto tu, tocca la metà **sinistra** dello schermo (giallo-verde). Quando lo fa l'avversario, la metà **destra** (azzurra). La metà toccata si illumina per conferma.
+3. Se è attivo, compare "come è finito": vincente, errore forzato, errore gratuito, già scritti dal punto di vista giusto. L'anello sul bordo mostra il tempo che resta: se non tocchi niente sparisce da solo. Da lì puoi anche annullare il punto.
+4. Hai sbagliato a segnare? Tocca il pulsante **↶ in basso**, oppure tieni premuto su una metà: l'ultimo punto viene annullato.
+5. **Pausa**: pulsante in alto. Il cronometro si ferma, i sensori si spengono e i tocchi non segnano punti finché non tocchi Riprendi. Da lì puoi anche terminare la partita.
+6. **Doppio tocco**: l'orologio vibra il punteggio, senza guardarlo.
+7. Al cambio campo compare un riepilogo di tre righe.
+8. A fine partita compare il riepilogo: tocca Salva. Il tasto indietro dell'orologio porta al riepilogo anche a partita in corso.
 
 **Riscaldamento**: l'anello si riempie con battito, regolarità dei colpi e tempo; quando è pieno sei pronto e tocchi "Gioca".
 **Allenamento**: scegli un esercizio, per esempio 50 rovesci; l'orologio conta i colpi e misura la regolarità.
 
-Le sessioni salvate passano al telefono via Bluetooth, attraverso il collegamento che orologio e telefono hanno già (app OHealth sul OnePlus Watch, Galaxy Wearable sul Galaxy Watch). Di solito arrivano da sole. Se non le vedi:
+**Sincronizzazione**: è automatica, via Bluetooth, attraverso il collegamento che orologio e telefono hanno già (app OHealth sul OnePlus Watch, Galaxy Wearable sul Galaxy Watch). Il Wi-Fi non serve.
 
-- sul telefono, nella scheda Partite, tocca **Sincronizza con l'orologio**: legge tutte le sessioni in attesa e dice se l'orologio è collegato;
-- sull'orologio, nella schermata iniziale o in Impostazioni, tocca **Sincronizza con il telefono**: reinvia tutte le sessioni e riceve profilo e opzioni scelti sul telefono.
-
-Se il telefono non è raggiungibile, le sessioni restano in coda e partono appena si ricollega.
+- Le partite salvate partono subito verso il telefono; se il telefono non è raggiungibile restano in coda e partono appena si ricollega. Ogni volta che apri l'app sul telefono controlla anche se ce ne sono di nuove.
+- Profilo e opzioni si possono cambiare sia sul telefono (scheda **Impostazioni**) sia sull'orologio: vale la modifica più recente e arriva all'altro da sola.
+- In cima alla scheda Partite e in Impostazioni vedi se l'orologio è collegato e quando è stato aggiornato l'ultima volta; toccando la riga sincronizzi subito.
 
 ## Cosa è stimato e cosa no
 

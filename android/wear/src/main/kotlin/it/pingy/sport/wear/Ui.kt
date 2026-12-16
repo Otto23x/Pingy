@@ -110,6 +110,7 @@ internal fun WearRoot(s: UiState) = RacquetWearTheme {
         BackHandler(enabled = s.screen != Screen.HOME) { back(s) }
         when (s.screen) {
             Screen.HOME -> Home(s)
+            Screen.WELCOME -> Welcome(s)
             Screen.SPORT -> SportPick(s)
             Screen.FORMAT -> FormatPick(s)
             Screen.SERVE -> ServePick(s)
@@ -244,11 +245,36 @@ private fun Home(s: UiState) = Menu {
     item { Item("Impostazioni", icon = RIcons.Settings, tint = RC.Muted) { Session.go(Screen.SETTINGS) } }
 }
 
+/* ═══ Primo avvio: polso e mano, perché i colpi si leggono solo sul braccio della racchetta ═══ */
+@Composable
+private fun Welcome(s: UiState) {
+    @Suppress("UNUSED_VARIABLE") val refresh = s.prefs
+    val p = Session.profile
+    Menu {
+        item { Text("Racquet", fontSize = 22.sp, fontWeight = FontWeight.Black, color = RC.Volt, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+        item { Note("Due domande e si gioca") }
+        item { SectionLabel("Orologio al polso") }
+        item { Item("Sinistro", icon = if (p.wrist == Wrist.LEFT) RIcons.Check else null, primary = p.wrist == Wrist.LEFT) { Session.updateProfile { it.copy(wrist = Wrist.LEFT) } } }
+        item { Item("Destro", icon = if (p.wrist == Wrist.RIGHT) RIcons.Check else null, primary = p.wrist == Wrist.RIGHT) { Session.updateProfile { it.copy(wrist = Wrist.RIGHT) } } }
+        item { SectionLabel("Racchetta in mano") }
+        item { Item("Destra", icon = if (p.racketHandRight) RIcons.Check else null, primary = p.racketHandRight) { Session.updateProfile { it.copy(racketHandRight = true) } } }
+        item { Item("Sinistra", icon = if (!p.racketHandRight) RIcons.Check else null, primary = !p.racketHandRight) { Session.updateProfile { it.copy(racketHandRight = false) } } }
+        item {
+            Note(
+                if (p.watchOnRacketArm) "Perfetto: l'orologio è sul braccio della racchetta e legge anche i colpi."
+                else "Così conto punti, battito e passi. Per leggere anche i colpi sposta l'orologio sul polso della racchetta.",
+                if (p.watchOnRacketArm) RC.Volt else RC.Gold,
+            )
+        }
+        item { Item("Inizia", icon = RIcons.Play, primary = true) { Session.finishWelcome() } }
+    }
+}
+
 /* ═══ Impostazione: sport, formato, chi batte ═══ */
 @Composable
 private fun SportPick(s: UiState) = Menu {
     item { Title(when (s.kind) { SessionKind.MATCH -> "Che sport?"; SessionKind.WARMUP -> "Riscaldamento"; SessionKind.DRILL -> "Allenamento" }) }
-    if (!Session.profile.watchOnRacketArm) item { Note("L'orologio non è sul braccio della racchetta: conto punti, battito e passi, non i colpi.", RC.Gold) }
+    if (!Session.profile.watchOnRacketArm) item { Note("Orologio sul polso senza racchetta: niente colpi", RC.Gold) }
     for (sp in Sport.values()) item {
         Item(sp.label) {
             when (s.kind) {
@@ -300,13 +326,15 @@ private fun Live(s: UiState) {
         }
         Box(Modifier.align(Alignment.Center).width(1.dp).fillMaxHeight(0.34f).background(RC.Outline))
 
-        Column(Modifier.align(Alignment.TopCenter).padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            RoundButton(RIcons.Pause, "Pausa", 34.dp, RC.Surface2, RC.Text) { Session.pause() }
-            Spacer(Modifier.height(2.dp))
-            Clock(paused = false, fontSize = 12)
-            val line = scoreLine(s.sport, v)
-            if (line.isNotBlank()) Text(line, fontSize = 11.sp, color = RC.Muted)
-            (v.pressure.label(s.sport) ?: v.note)?.let { Text(it, fontSize = 11.sp, color = RC.Gold, fontWeight = FontWeight.Bold) }
+        Column(Modifier.align(Alignment.TopCenter).padding(top = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            RoundButton(RIcons.Pause, "Pausa", 30.dp, RC.Surface2, RC.Text) { Session.pause() }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Clock(paused = false, fontSize = 11, color = RC.Muted)
+                val line = scoreLine(s.sport, v)
+                if (line.isNotBlank()) Text("  ·  $line", fontSize = 11.sp, color = RC.Muted)
+            }
+            val alert = v.pressure.label(s.sport) ?: v.note
+            Text(alert ?: " ", fontSize = 11.sp, color = RC.Gold, fontWeight = FontWeight.Bold)
         }
 
         Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -346,14 +374,14 @@ private fun Half(side: Side, v: ScoreView, color: Color, flashKey: Int?, modifie
             },
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(if (side == Side.ME) "TU" else "AVV", fontSize = 11.sp, letterSpacing = 1.sp, color = RC.Muted, fontWeight = FontWeight.Bold)
+        Column(Modifier.padding(top = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(score, fontSize = if (score.length > 2) 34.sp else 48.sp, color = color, fontWeight = FontWeight.Black)
-            val serving = v.server == side
-            Row(Modifier.height(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (serving) {
-                    Box(Modifier.size(6.dp).clip(CircleShape).background(RC.Gold))
-                    Text(if (side == Side.ME && !v.wearerServes) " compagno" else " batte", fontSize = 10.sp, color = RC.Gold)
+            Row(Modifier.height(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (side == Side.ME) "TU" else "AVV", fontSize = 11.sp, letterSpacing = 1.sp, color = RC.Muted, fontWeight = FontWeight.Bold)
+                if (v.server == side) {
+                    Spacer(Modifier.width(5.dp))
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(RC.Gold))
+                    Text(if (side == Side.ME && !v.wearerServes) " comp." else " batte", fontSize = 10.sp, color = RC.Gold)
                 }
             }
         }
