@@ -1,4 +1,4 @@
-/* Pingy Sport: app Wear OS + app telefono + logica comune.
+/* Racquet: app Wear OS + app telefono + logica comune.
    PINGY_CORE_ONLY=1 costruisce solo il modulo core (Kotlin puro), utile dove
    l'Android SDK non è disponibile: i test della logica girano ovunque. */
 val coreOnly = System.getenv("PINGY_CORE_ONLY") != null
@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PingySport"
+rootProject.name = "Racquet"
 include(":core")
 if (!coreOnly) include(":wear", ":mobile")
