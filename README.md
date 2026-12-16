@@ -4,3 +4,7 @@ Tracker da ping pong (PWA single-file, offline-first) con arbitro vocale, ELO, t
 
 - `index.html` contiene tutta l'app: nessun build step, nessuna dipendenza esterna oltre ai font.
 - Pubblicala su un hosting https (es. GitHub Pages) per abilitare microfono, fotocamera e OAuth.
+
+## Pingy Sport (Wear OS)
+
+Nella cartella [`android/`](android/README.md) c'è l'app per smartwatch Wear OS e telefono Android per ping pong, tennis, padel e squash.
