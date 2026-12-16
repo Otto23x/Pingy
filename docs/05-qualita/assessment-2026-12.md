@@ -181,3 +181,20 @@ INP su telefono reale e tempi sul sito pubblicato: non misurati.
 | 10 | CLAUDE.md, README, decisioni scritte; sorgente in più file riuniti da un comando nel file unico | grande | `app-organizzazione` |
 
 Le funzioni nuove (cambio campo, rivincita, riepilogo, doppio) vengono dopo queste dieci.
+
+## Avanzamento
+
+### 16 dicembre 2026: azioni 1-3 (versione 3.1.0)
+
+| Problema | Stato | Come |
+| --- | --- | --- |
+| Un backup importato può eseguire codice | risolto | Tutti i dati in ingresso (file, Drive, archivio locale) passano da un filtro che riconduce ogni campo al formato atteso |
+| La chiave Gemini esce con l'esportazione | risolto | Esclusa dal file; un backup importato non sostituisce più la chiave del dispositivo |
+| L'app non si apre senza rete | risolto, da provare su telefono | `sw.js` con la regola "prima la rete" per la pagina e copia dei caratteri; richiesta di spazio persistente |
+| Pulizia di cache e service worker di altre app sullo stesso dominio | risolto | Emerso durante il lavoro: l'app cancellava a ogni apertura cache e registrazioni di tutte le app su otto23x.github.io |
+| Trofei "al massimo" assegnati a 0 partite | risolto | Numero minimo di partite per ogni trofeo (almeno 1); i trofei assegnati per errore vengono tolti all'apertura |
+| Torneo incoerente dopo l'eliminazione di una sua partita | risolto | La sfida torna da giocare; l'eliminazione è bloccata se il vincitore ha già giocato il turno successivo |
+| Due schede aperte si sovrascrivono | risolto | Ogni scheda ricarica i dati e segue la partita in corso quando l'altra li cambia |
+| Storico in errore se una partita ha l'effetto di un solo giocatore | risolto | Emerso durante le prove: capitava con un atleta eliminato dal roster |
+
+Verifica: 41 prove automatiche in Chromium superate (offline, file manomessi, Drive, esportazione, trofei, tornei, due schede, regressione di partita, voce, ELO e migrazione). Non verificato su telefono reale: installazione su Android e iPhone con il nuovo service worker.

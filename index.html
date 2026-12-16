@@ -663,7 +663,8 @@ video{width:100%;max-height:52vh;border-radius:16px;background:#000;display:bloc
           <div class="field" style="margin-top:14px"><label>Cancellazione</label><div class="row"><select id="dF" class="select"><option value="t">Solo le partite di oggi</option><option value="a">Hard reset (tutto)</option></select><button class="btn danger sm" style="height:46px;flex-shrink:0" onclick="Backup.wipe()">Esegui</button></div></div>
         </div>
         <div class="card"><div class="card-h"><svg class="ic"><use href="#i-phone"/></svg><h3>App</h3></div>
-          <p class="hint">Pingy funziona offline e si installa come app: tocca "Installa" nel banner o usa "Aggiungi a schermata Home" dal menu del browser.</p>
+          <p class="hint">Dopo la prima apertura con la rete, Pingy si apre anche offline. Si installa come app: tocca "Installa" nel banner o usa "Aggiungi a schermata Home" dal menu del browser.</p>
+          <p class="hint" id="storeInfo" style="margin-bottom:12px"></p>
           <button class="btn ghost" onclick="PWA.install()"><svg class="ic"><use href="#i-download"/></svg>Installa Pingy</button>
           <div style="font-size:.74rem;color:var(--text-3);margin-top:10px;font-weight:600">Pingy · versione <span id="appVer"></span></div>
         </div>
@@ -675,9 +676,10 @@ video{width:100%;max-height:52vh;border-radius:16px;background:#000;display:bloc
           <div class="row"><select id="aI" class="select" style="width:84px;flex-shrink:0"><option>🥇</option><option>🥈</option><option>🥉</option><option>🏆</option><option>🔥</option><option>🎯</option><option>🧱</option><option>⚡</option><option>🧠</option><option>🍀</option><option>👑</option><option>💪</option><option>💣</option></select><input id="aN" class="input" placeholder="Nome del trofeo"></div>
           <div class="field" style="margin-top:12px"><label>Condizione di sblocco</label><div class="grid3">
             <select id="aM" class="select" style="grid-column:span 3"><optgroup label="Risultati"><option value="wi">Vittorie</option><option value="los">Sconfitte</option><option value="mch">Partite giocate</option><option value="elo">Punteggio ELO</option></optgroup><optgroup label="Colpi"><option value="ac">Ace</option><option value="dri">Vincenti di dritto</option><option value="rov">Vincenti di rovescio</option><option value="spc">Colpi speciali</option><option value="sma">Smash</option><option value="errnf">Errori non forzati</option><option value="errfo">Errori forzati</option></optgroup><optgroup label="Mentalità"><option value="cmb">Rimonte</option><option value="mps">Match point annullati</option><option value="lk">Punti fortuna</option></optgroup></select>
-            <select id="aOp" class="select"><option value="gte">≥ almeno</option><option value="lte">≤ al massimo</option><option value="eq">= esattamente</option></select>
-            <input type="number" id="aT" class="input" placeholder="Soglia" style="grid-column:span 2">
+            <select id="aOp" class="select" style="grid-column:span 2" aria-label="Condizione"><option value="gte">≥ almeno</option><option value="lte">≤ al massimo</option><option value="eq">= esattamente</option></select>
+            <input type="number" id="aT" class="input" placeholder="Soglia" aria-label="Soglia">
           </div></div>
+          <div class="field"><label for="aMin">Partite minime per lo sblocco</label><input type="number" id="aMin" class="input" min="1" step="1" inputmode="numeric" placeholder="1"></div>
           <button class="btn" onclick="Trophies.create()"><svg class="ic"><use href="#i-plus"/></svg>Crea trofeo</button>
         </div>
         <div class="card"><div class="card-h"><svg class="ic"><use href="#i-trophy"/></svg><h3>Trofei attivi</h3></div><div id="trophyList"></div></div>
@@ -692,7 +694,7 @@ video{width:100%;max-height:52vh;border-radius:16px;background:#000;display:bloc
           <details class="g"><summary>A chi va la statistica del colpo</summary><div class="gb"><p>Nel tracker i colpi sono divisi in tre gruppi: <b>Vincente</b> (ace, dritto, rovescio, smash, speciale), <b>Errore</b> (non forzato, forzato, fallo di servizio) e <b>Fortuna</b> (nastro, bordo). In tutti i casi tocchi sempre <b>chi ha vinto il punto</b>. I colpi <b>vincenti</b> vengono accreditati a chi <b>segna</b> il punto: l'<b>ace</b> è il servizio vincente e va quindi a chi ha servito e fatto il punto. Gli <b>errori</b> vanno a chi <b>sbaglia</b>, cioè all'avversario di chi segna: se assegni il punto a Papo con "Errore non forzato", è Lorenzo a incassare l'errore, anche se il punto in classifica resta di Papo.</p><ul><li><b>Servizio vincente</b>: il punto è chiuso dal servizio stesso.</li><li><b>Dritto / Rovescio vincente</b>: scambio chiuso da un colpo normale che l'avversario non rimanda.</li><li><b>Errore al servizio</b>: servizio sbagliato o doppio fallo, punto all'avversario.</li><li><b>Smash</b>: schiacciata o colpo di potenza decisivo.</li><li><b>Speciale</b>: tocchi, effetti, soluzioni fuori dagli schemi.</li><li><b>Errore non forzato</b>: l'avversario sbaglia un colpo gestibile.</li><li><b>Errore forzato</b>: l'avversario sbaglia perché costretto da un tuo colpo difficile.</li></ul></div></details>
           <details class="g"><summary>Partite incomplete, Test ed eliminazione</summary><div class="gb"><p>Da <b>Fine / Salva</b> puoi interrompere un match a metà: viene segnato <b>INC</b>, non tocca ELO né tornei, ma i colpi restano registrati per la Sabermetrica.</p><p>Ogni partita nello storico ha un cestino: eliminandola vengono annullati anche i suoi effetti (ELO, vittorie/sconfitte, colpi, card). Le partite di <b>Test</b> sono pensate proprio per provare l'app senza sporcare l'archivio.</p></div></details>
           <details class="g"><summary>Player card e OVR</summary><div class="gb"><p>L'<b>OVR</b> parte da 50 all'ELO base (1200) e varia di 1 punto ogni 14 punti ELO (min 30, max 99). Le 8 statistiche della card partono da 50 e crescono con i dati registrati, con tre correttivi: <b>fattore di crescita</b> (peso pieno a 10 partite), <b>tetto</b> (+45 max) e <b>decadimento</b> (il contatore della card si riduce del 10% a ogni nuova partita, così pesa il rendimento recente; i totali a vita restano intatti per trofei e tabelle).</p><ul><li>Dritto = vincenti di dritto × 1.8 · Rovescio = vincenti di rovescio × 1.8</li><li>Smash = smash × 2 + ace × 1.2 · Speciale = speciali × 2.2 · Fortuna = nastro/bordo × 3</li><li>Difesa = MP salvati × 2.5 − errori forzati × 0.3 · Focus = vittorie × 2 − errori × 0.5</li><li>Mentalità = rimonte × 4 + freddezza% × 30 − errori × 0.4</li></ul></div></details>
-          <details class="g"><summary>Tornei</summary><div class="gb"><p><b>Eliminazione</b> (4 o 8 atleti): tabellone a turni, il vincitore avanza in automatico. <b>Girone</b> (3-6 atleti): tutti contro tutti, 2 punti a vittoria. Puoi scegliere se le partite del torneo contano per l'ELO. Un torneo si può sospendere e riprendere dalla sua scheda.</p></div></details>
+          <details class="g"><summary>Tornei</summary><div class="gb"><p><b>Eliminazione</b> (4 o 8 atleti): tabellone a turni, il vincitore avanza in automatico. <b>Girone</b> (3-6 atleti): tutti contro tutti, 2 punti a vittoria. Puoi scegliere se le partite del torneo contano per l'ELO. Un torneo si può sospendere e riprendere dalla sua scheda. Se elimini dallo storico una partita del torneo, quella sfida torna da giocare; se il vincitore ha già giocato il turno successivo, elimina prima quella partita.</p></div></details>
 
           <div class="gh">Arbitro vocale</div>
           <details class="g"><summary>Come funziona</summary><div class="gb"><p>Il browser trascrive quello che dici (Web Speech API); Pingy interpreta la frase con un <b>parser locale deterministico</b> (istantaneo, senza rete) e ricorre a <b>Gemini</b> solo per le frasi libere che il parser non risolve. L'attribuzione del punto è sempre decisa dal codice: colpo vincente → punto al nominato; errore → punto all'avversario di chi ha sbagliato.</p><p>La parola chiave è <b>"arbitro"</b> (accettate anche le storpiature tipiche della trascrizione). Consiglio: aspetta la scritta <b>"In ascolto"</b> e anteponi una parola cuscinetto: <kbd class="vc">Ehi, arbitro, …</kbd>. In Impostazioni puoi rendere la parola chiave facoltativa.</p></div></details>
@@ -717,12 +719,12 @@ video{width:100%;max-height:52vh;border-radius:16px;background:#000;display:bloc
             <li><b>Fortuna</b>: punti vinti con nastro o bordo. <b>Punti generici</b>: punti senza colpo dichiarato.</li>
           </ul><p>La <b>matrice colpi</b> conta ogni colpo taggato: atleti in colonna (i più attivi prima), colpi in riga. Entrambe le tabelle rileggono lo storico e rispettano i filtri di periodo e categoria.</p></div></details>
           <details class="g"><summary>ELO, forma e testa a testa</summary><div class="gb"><p>Stesso algoritmo degli scacchi: tutti partono da <b>1200</b>, K = 32, probabilità attesa calcolata sulla differenza ELO. Si applica alle partite Ufficiali e Test. La colonna <b>Forma</b> mostra gli ultimi cinque risultati. Il <b>testa a testa</b> confronta due atleti su tutte le partite giocate tra loro.</p></div></details>
-          <details class="g"><summary>Grafici e trofei</summary><div class="gb"><p>Il grafico ricostruisce l'andamento cumulativo delle metriche scelte partita dopo partita, con l'ELO su un asse a destra. Funziona anche offline, senza librerie esterne.</p><p>I <b>trofei</b> si creano su qualsiasi statistica con condizione ≥, ≤ o =; lo sblocco viene verificato per entrambi i giocatori al termine di ogni partita.</p></div></details>
+          <details class="g"><summary>Grafici e trofei</summary><div class="gb"><p>Il grafico ricostruisce l'andamento cumulativo delle metriche scelte partita dopo partita, con l'ELO su un asse a destra. Funziona anche offline, senza librerie esterne.</p><p>I <b>trofei</b> si creano su qualsiasi statistica con condizione ≥, ≤ o =; lo sblocco viene verificato per entrambi i giocatori al termine di ogni partita, e solo dopo il numero minimo di partite scelto (almeno 1). Così un trofeo "al massimo 3 errori" non va a chi non ha ancora giocato.</p></div></details>
 
           <div class="gh">Sistema</div>
-          <details class="g"><summary>Coach IA e chiave Gemini</summary><div class="gb"><p>Crea una chiave gratuita su <b>aistudio.google.com</b> e incollala in Impostazioni → Gemini. "Registra e verifica" esegue una richiesta reale: se risponde, Coach IA e interpretazione vocale IA si attivano. La chiave resta solo sul dispositivo e non viene mai sincronizzata. Il modello <b>auto</b> prova in sequenza i modelli più recenti.</p></div></details>
+          <details class="g"><summary>Coach IA e chiave Gemini</summary><div class="gb"><p>Crea una chiave gratuita su <b>aistudio.google.com</b> e incollala in Impostazioni → Gemini. "Registra e verifica" esegue una richiesta reale: se risponde, Coach IA e interpretazione vocale IA si attivano. La chiave resta solo sul dispositivo: non viene sincronizzata su Drive né inclusa nel backup esportato. Il modello <b>auto</b> prova in sequenza i modelli più recenti.</p></div></details>
           <details class="g"><summary>Google Drive: sincronizzazione e CLIENT_ID</summary><div class="gb"><p>Incolla un CLIENT_ID e premi <b>Connetti</b>: dispositivi collegati allo stesso CLIENT_ID e account condividono roster, partite, tornei e trofei; a ogni avvio l'app confronta chi ha i dati più recenti.</p><p><b>Creare il CLIENT_ID</b>: su <code>console.cloud.google.com</code> crea un progetto, abilita <b>Google Drive API</b>, configura la schermata di consenso OAuth (tipo Esterno) aggiungendo la tua email tra gli <b>utenti di test</b>, poi in Credenziali crea un <b>ID client OAuth</b> di tipo App web con, tra le origini JavaScript autorizzate, il dominio dove è pubblicata Pingy (solo il dominio, senza percorsi). L'OAuth richiede https: non funziona da file locale.</p></div></details>
-          <details class="g"><summary>Backup, installazione e offline</summary><div class="gb"><p><b>Esporta .json</b> scarica tutto (roster, partite, tornei, trofei, impostazioni); <b>Importa</b> lo ricarica su qualsiasi dispositivo. La cancellazione (solo oggi o hard reset) non è reversibile.</p><p>Se l'installazione su Android fallisce, spesso è colpa di un vecchio Service Worker: apri il sito, lucchetto → Impostazioni sito → Cancella e reimposta, riapri e reinstalla dal banner. Tracker, tornei, ELO e roster funzionano offline; voce, Coach IA e Drive richiedono la rete.</p></div></details>
+          <details class="g"><summary>Backup, installazione e offline</summary><div class="gb"><p><b>Esporta .json</b> scarica roster, partite, tornei, trofei e impostazioni, ma non la chiave Gemini, che resta solo su questo dispositivo. <b>Importa</b> lo ricarica su qualsiasi dispositivo: i dati vengono controllati e ciò che non è nel formato di Pingy viene scartato. La cancellazione (solo oggi o hard reset) non è reversibile.</p><p>Dopo la prima apertura con la rete, Pingy si apre anche <b>offline</b>; con la rete arriva sempre la versione più recente. Tracker, tornei, ELO e roster funzionano offline; voce, Coach IA e Drive richiedono la rete. Se apri Pingy in due schede, restano allineate: una scheda ricarica i dati quando l'altra li cambia.</p><p>I dati stanno nel browser, che può cancellarli per fare spazio se il sito non è installato: installare l'app e fare un backup ogni tanto li protegge. In Impostazioni → App vedi quanto spazio occupano e se l'archiviazione è persistente.</p><p>Se l'installazione su Android fallisce, apri il sito, lucchetto → Impostazioni sito → Cancella e reimposta, riapri e reinstalla dal banner.</p></div></details>
         </div>
       </div>
     </section>
@@ -824,7 +826,7 @@ video{width:100%;max-height:52vh;border-radius:16px;background:#000;display:bloc
 /* ═══════════════════════════════════════════════════════════════
    PINGY 3 · core: storage, migrazione, router, tema, toast, dialog
    ═══════════════════════════════════════════════════════════════ */
-const APP_VERSION='3.0.0';
+const APP_VERSION='3.1.0';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -841,25 +843,94 @@ const DEFAULT_SETTINGS={scheme:'auto',accent:'orange',sound:true,tts:true,voiceO
 
 let DB={players:[],matches:[],tournaments:[],trophies:[],settings:Object.assign({},DEFAULT_SETTINGS)};
 
+/* ── Dati in ingresso ──
+   Backup importati, copia su Drive e localStorage passano tutti da Clean.db prima di
+   essere usati. Ogni campo che finisce nella pagina viene ricondotto al formato atteso:
+   identificativi alfanumerici, numeri veri, foto solo come immagine base64, icone solo
+   dall'elenco dell'app, chiavi di statistica solo tra quelle note. Un file manomesso
+   non può quindi inserire codice nella pagina. */
+const Clean={
+  ID:/^[A-Za-z0-9_-]{1,40}$/,
+  PHOTO:/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/,
+  ICONS:['🥇','🥈','🥉','🏆','🔥','🎯','🧱','⚡','🧠','🍀','👑','💪','💣'],
+  METRICS:['wi','los','mch','elo','ac','dri','rov','spc','sma','errnf','errfo','cmb','mps','lk'],
+  SHOTS:['punto','ace','driV','rovV','smash','spec','errNF','errFo','errSv','luck_nastro','luck_bordo'],
+  MODELS:['auto','gemini-3.5-flash','gemini-3.1-flash-lite','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.1-pro-preview','gemini-2.5-pro'],
+  obj:v=>!!v&&typeof v==='object'&&!Array.isArray(v),
+  arr(a){return Array.isArray(a)?a.filter(x=>this.obj(x)):[];},
+  num(v,d){const n=typeof v==='number'?v:typeof v==='string'&&v.trim()!==''?Number(v):NaN;return Number.isFinite(n)?n:d;},
+  int(v,d){return Math.round(this.num(v,d));},
+  pos(v){return Math.max(0,this.num(v,0));},
+  str(v,max){return (typeof v==='string'?v:typeof v==='number'?String(v):'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,max||80);},
+  oneOf(v,list,d){return list.includes(v)?v:d;},
+  bool(v,d){return typeof v==='boolean'?v:d;},
+  /* Statistiche: solo le chiavi note, solo numeri */
+  keys(src,list,d){const o={};list.forEach(k=>{o[k]=this.pos(this.obj(src)?src[k]:d&&d[k]);});return o;},
+  delta(src,list){const o={};if(!this.obj(src))return o;list.forEach(k=>{const n=this.num(src[k],0);if(n)o[k]=n;});return o;},
+  log(a){return (Array.isArray(a)?a:[]).filter(x=>this.obj(x)).map(e=>{const o={side:this.num(e.side,0)===1?1:0,type:this.oneOf(e.type,this.SHOTS,'punto'),luck:this.oneOf(e.luck,['nastro','bordo'],null),ts:this.num(e.ts,0),setIdx:Math.max(0,this.int(e.setIdx,0))};
+    const t=this.num(e.timeS,NaN);if(Number.isFinite(t))o.timeS=t;const dt=this.num(e.dt,NaN);o.dt=Number.isFinite(dt)?dt:null;return o;});},
+  db(raw){
+    const d=this.obj(raw)?raw:{};
+    const map=new Map();
+    const id=(v)=>{const s=typeof v==='string'||typeof v==='number'?String(v):'';if(this.ID.test(s))return s;if(!map.has(s))map.set(s,uid());return map.get(s);};
+    const ref=v=>v==null||v===''?null:id(v);
+    const unique=()=>{const seen=new Set();return v=>{let x=id(v);if(seen.has(x))x=uid();seen.add(x);return x;};};
+    const pid=unique(),mid=unique(),tid=unique(),trid=unique();
+    const players=this.arr(d.players).map(p=>{
+      const elo=this.int(p.elo,1200);
+      const o={id:pid(p.id),name:this.str(p.name,60)||'Senza nome',gender:this.oneOf(p.gender,['M','F','N'],'M'),
+        dob:typeof p.dob==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.dob)?p.dob:'',hand:this.oneOf(p.hand,['R','L'],'R'),
+        photo:typeof p.photo==='string'&&p.photo.length<600000&&this.PHOTO.test(p.photo)?p.photo:'',elo,
+        eloHist:this.arr(p.eloHist).map(h=>({d:this.num(h.d,0),e:this.int(h.e,elo)})),
+        trophies:(Array.isArray(p.trophies)?p.trophies:[]).map(t=>this.str(t,90)).filter(Boolean),
+        st:this.keys(p.st,STAT_KEYS)};
+      o.cardSt=this.obj(p.cardSt)?this.keys(p.cardSt,CARD_KEYS):this.keys(o.st,CARD_KEYS);
+      const c=this.num(p.created,NaN);if(Number.isFinite(c))o.created=c;
+      if(!o.eloHist.length)o.eloHist=[{d:o.created||Date.now(),e:elo}];
+      return o;});
+    const impact=x=>{if(!this.obj(x))return null;const o={};['a','b'].forEach(k=>{const r=x[k];if(!this.obj(r))return;o[k]={id:ref(r.id),eloD:this.int(r.eloD,0),stD:this.delta(r.stD,STAT_KEYS),cardD:this.delta(r.cardD,CARD_KEYS)};});return o.a||o.b?o:null;};
+    const matches=this.arr(d.matches).map(m=>{
+      const sets=(Array.isArray(m.sets)?m.sets:[]).filter(Array.isArray).map(x=>[Math.max(0,this.int(x[0],0)),Math.max(0,this.int(x[1],0))]);
+      const sw=Array.isArray(m.setsWon)?m.setsWon:[];
+      const o={id:mid(m.id),p1:ref(m.p1),p2:ref(m.p2),mode:this.oneOf(this.int(m.mode,3),[1,3,5],3),pts:this.oneOf(this.int(m.pts,11),[11,21],11),
+        srvEvery:this.oneOf(this.int(m.srvEvery,2),[2,5],2),cat:this.oneOf(m.cat,['a','u','t'],'a'),date:this.num(m.date,Date.now()),
+        status:this.oneOf(m.status,['completed','incomplete'],'completed'),startServer:this.num(m.startServer,0)===1?1:0,
+        sets:sets.length?sets:[[0,0]],setsWon:[Math.max(0,this.int(sw[0],0)),Math.max(0,this.int(sw[1],0))],
+        durationMs:this.pos(m.durationMs),shotLog:this.log(m.shotLog),incomplete:!!m.incomplete,tourId:ref(m.tourId),impact:impact(m.impact)};
+      if(m.winnerIdx===0||m.winnerIdx===1)o.winnerIdx=m.winnerIdx;
+      return o;});
+    const slot=x=>({p1:ref(x.p1),p2:ref(x.p2),winner:ref(x.winner),matchId:ref(x.matchId)});
+    const tournaments=this.arr(d.tournaments).map(t=>{
+      const type=this.oneOf(t.type,['e','r'],'e');const parts=(Array.isArray(t.participants)?t.participants:[]).map(ref).filter(Boolean);
+      const o={id:tid(t.id),name:this.str(t.name,60)||'Torneo',type,size:this.oneOf(this.int(t.size,parts.length),[3,4,5,6,8],parts.length),participants:parts,
+        status:this.oneOf(t.status,['active','suspended','completed'],'active'),date:this.num(t.date,Date.now()),elo:!!t.elo};
+      if(type==='e'){o.rounds=(Array.isArray(t.rounds)?t.rounds:[]).filter(Array.isArray).map(r=>this.arr(r).map(slot));if(!o.rounds.length)o.rounds=[[]];}
+      else o.matches=this.arr(t.matches).map(slot);
+      return o;});
+    const trophies=this.arr(d.trophies).map(t=>({id:trid(t.id),icon:this.oneOf(t.icon,this.ICONS,'🏆'),name:this.str(t.name,60)||'Trofeo',
+      metric:this.oneOf(t.metric,this.METRICS,'wi'),op:this.oneOf(t.op,['gte','lte','eq'],'gte'),threshold:this.num(t.threshold,0),minMatches:Math.max(1,this.int(t.minMatches,1))}));
+    const r=this.obj(d.settings)?d.settings:{};const s=Object.assign({},DEFAULT_SETTINGS);
+    ['sound','tts','voiceOn','wakeRequired','haptics','varDefault','tourElo','geminiOk'].forEach(k=>{s[k]=this.bool(r[k],DEFAULT_SETTINGS[k]);});
+    if(typeof r.tts!=='boolean'&&typeof r.sound==='boolean')s.tts=r.sound;
+    s.scheme=this.oneOf(r.scheme,['auto','light','dark'],'auto');s.accent=this.oneOf(r.accent,['orange','green','blue','violet'],'orange');
+    s.undeclaredShot=this.oneOf(r.undeclaredShot,['ask','gen','errNF'],'ask');s.geminiModel=this.oneOf(r.geminiModel,this.MODELS,'auto');
+    s.gemini=typeof r.gemini==='string'&&/^[A-Za-z0-9_-]{10,120}$/.test(r.gemini)?r.gemini:'';if(!s.gemini)s.geminiOk=false;
+    if(r._migratedTheme===true)s._migratedTheme=true;
+    const th=this.oneOf(r.theme,['dark','ittf','olympic'],null);if(th)s.theme=th;
+    return {players,matches,tournaments,trophies,settings:s,schema:3};
+  }
+};
+
 const Store={
   KEY:'pingyDB',LIVE:'pingyLive',
   load(){try{const raw=localStorage.getItem(this.KEY);if(raw)DB=JSON.parse(raw);}catch(e){}this.migrate();},
   migrate(){
-    DB.players=DB.players||[];DB.matches=DB.matches||[];DB.tournaments=DB.tournaments||[];DB.trophies=DB.trophies||[];
-    const old=DB.settings||{};const s=DB.settings=Object.assign({},DEFAULT_SETTINGS,old);
-    if(typeof old.tts!=='boolean'&&typeof old.sound==='boolean')s.tts=old.sound;
+    DB=Clean.db(DB);
+    const s=DB.settings;
     /* versioni precedenti: un unico "theme" (dark / ittf / olympic) */
-    if(s.theme){const map={dark:['dark','orange'],ittf:['dark','green'],olympic:['dark','blue']};const m=map[s.theme]||['auto','orange'];if(!DB.settings._migratedTheme){s.scheme=m[0];s.accent=m[1];}delete s.theme;s._migratedTheme=true;}
-    DB.players.forEach(p=>{
-      p.st=p.st||{};STAT_KEYS.forEach(k=>{if(typeof p.st[k]!=='number')p.st[k]=0;});
-      if(!p.cardSt){p.cardSt={};CARD_KEYS.forEach(k=>p.cardSt[k]=p.st[k]||0);}
-      CARD_KEYS.forEach(k=>{if(typeof p.cardSt[k]!=='number')p.cardSt[k]=0;});
-      if(typeof p.elo!=='number')p.elo=1200;
-      if(!Array.isArray(p.eloHist)||!p.eloHist.length)p.eloHist=[{d:p.created||Date.now(),e:p.elo}];
-      p.trophies=p.trophies||[];delete p.recentResults;
-    });
-    DB.matches.forEach(m=>{m.shotLog=m.shotLog||[];m.sets=m.sets||[[0,0]];m.setsWon=m.setsWon||[0,0];if(!m.cat)m.cat='a';});
-    DB.schema=3;
+    if(s.theme){const map={dark:['dark','orange'],ittf:['dark','green'],olympic:['dark','blue']};const m=map[s.theme]||['auto','orange'];if(!s._migratedTheme){s.scheme=m[0];s.accent=m[1];}delete s.theme;s._migratedTheme=true;}
+    /* le versioni fino alla 3.0 assegnavano i trofei "al massimo" anche a chi non aveva mai giocato */
+    DB.players.forEach(p=>{if(!p.st.matches)p.trophies=[];});
   },
   save(){try{localStorage.setItem(this.KEY,JSON.stringify(DB));Drive.touch();}catch(e){toast('Spazio di archiviazione pieno','err');}},
   blankStats(){const o={};STAT_KEYS.forEach(k=>o[k]=0);return o;},
@@ -1101,6 +1172,7 @@ const Finish={
     this.apply(m,true);
     DB.matches.push(this.clean(m));Store.save();
     if(m.tourId&&m.tourRef)Tourn.advance(m.tourId,m.tourRef,m.id,m.winnerIdx===0?m.p1:m.p2);
+    StorageInfo.persist();
   },
   incomplete(m){
     m.status='incomplete';m.incomplete=true;m.durationMs=Engine.elapsedMs(m);delete m.winnerIdx;
@@ -1139,7 +1211,7 @@ const Tracker={
   restore(){
     try{const raw=localStorage.getItem(Store.LIVE);if(!raw)return;const m=JSON.parse(raw);if(!m||m.status!=='live'||!pById(m.p1)||!pById(m.p2)){this.clearLive();return;}
       if(!m.paused&&m.runSince){m.elapsedMs=(m.elapsedMs||0);/* il tempo trascorso ad app chiusa non conta */}
-      m.paused=true;m.runSince=null;m.varOn=false;Engine.replay(m);this.m=m;this.userPaused=false;
+      m.paused=true;m.runSince=null;m.varOn=false;m.shotLog=Clean.log(m.shotLog);Engine.replay(m);this.m=m;this.userPaused=false;
       const s=Engine.cur(m);$('liveBannerTxt').textContent=`${pName(m.p1)} vs ${pName(m.p2)} · set ${m.setsWon[0]}-${m.setsWon[1]} · ${s[0]}-${s[1]}`;
       $('liveBanner').style.display='flex';$('livePill').classList.add('on');this.updatePill();
     }catch(e){this.clearLive();}
@@ -1558,7 +1630,7 @@ const History={
     l.innerHTML=shown.map(m=>{
       const w=m.winnerIdx;const n1=esc(pName(m.p1)),n2=esc(pName(m.p2));
       const badge=m.incomplete?'<span class="badge warn">INC</span>':m.cat==='t'?'<span class="badge gold">Test</span>':m.cat==='u'?'<span class="badge ok">Ufficiale</span>':'<span class="badge muted">Amichevole</span>';
-      const eloD=m.impact&&m.impact.a&&m.impact.a.eloD?`<span>ELO ${m.impact.a.eloD>0?'+':''}${m.impact.a.eloD} / ${m.impact.b.eloD>0?'+':''}${m.impact.b.eloD}</span>`:'';
+      const dA=m.impact&&m.impact.a?m.impact.a.eloD||0:0,dB=m.impact&&m.impact.b?m.impact.b.eloD||0:0,sg=v=>(v>0?'+':'')+v;const eloD=dA||dB?`<span>ELO ${sg(dA)} / ${sg(dB)}</span>`:'';
       return `<div class="mrow"><div class="m-score num">${(m.setsWon||[0,0]).join('-')}</div><div class="m-b"><div class="m-t"><span class="${w===0?'w':''}">${n1}</span> <span style="color:var(--text-3)">vs</span> <span class="${w===1?'w':''}">${n2}</span></div><div class="m-s">${badge}<span>${fmtDate(m.date)}</span><span class="num">${(m.sets||[]).map(s=>s.join('-')).join(' · ')}</span>${eloD}</div></div><button class="icb danger" title="Elimina partita" onclick="History.remove('${m.id}')">${ic('trash')}</button></div>`;
     }).join('');
     $('histMore').style.display=list.length>12?'':'none';$('histMore').textContent=this.all?'Mostra meno':'Mostra tutte ('+list.length+')';
@@ -1566,8 +1638,12 @@ const History={
   toggleAll(){this.all=!this.all;this.render();},
   async remove(id){
     const m=DB.matches.find(x=>x.id===id);if(!m)return;
-    const ok=await Confirm.ask(m.impact?'Eliminare questa partita? Verranno annullati anche i suoi effetti: ELO, vittorie/sconfitte, colpi e statistiche torneranno come prima.':'Eliminare questa partita? È stata registrata da una versione precedente: verranno annullati colpi e bilancio, ma l\'ELO non è ricostruibile e resterà invariato.','Elimina',true);
+    const link=Tourn.unlink(id,true);
+    if(link&&link.blocked){toast('Nel torneo "'+link.t.name+'" il vincitore ha già giocato il turno successivo: elimina prima quella partita','err');return;}
+    const tourTxt=link?' Nel torneo "'+link.t.name+'" la sfida tornerà da giocare.':'';
+    const ok=await Confirm.ask((m.impact?'Eliminare questa partita? Verranno annullati anche i suoi effetti: ELO, vittorie/sconfitte, colpi e statistiche torneranno come prima.':'Eliminare questa partita? È stata registrata da una versione precedente: verranno annullati colpi e bilancio, ma l\'ELO non è ricostruibile e resterà invariato.')+tourTxt,'Elimina',true);
     if(!ok)return;
+    if(link)Tourn.unlink(id);
     if(m.impact){['a','b'].forEach(k=>{const rec=m.impact[k];if(!rec)return;const p=pById(rec.id);if(!p)return;
       if(rec.eloD){p.elo-=rec.eloD;p.eloHist.push({d:Date.now(),e:p.elo});}
       Object.keys(rec.stD||{}).forEach(key=>{p.st[key]=Math.max(0,(p.st[key]||0)-rec.stD[key]);});
@@ -1648,17 +1724,18 @@ const Trophies={
   metric:{wi:p=>p.st.wins,los:p=>p.st.losses,mch:p=>p.st.matches,elo:p=>p.elo,ac:p=>p.st.ace,dri:p=>p.st.driV,rov:p=>p.st.rovV,spc:p=>p.st.spec,sma:p=>p.st.smash,errnf:p=>p.st.errNF,errfo:p=>p.st.errFo,cmb:p=>p.st.cmb,mps:p=>p.st.mps,lk:p=>p.st.luck},
   label:{wi:'Vittorie',los:'Sconfitte',mch:'Partite giocate',elo:'Punteggio ELO',ac:'Ace',dri:'Vincenti di dritto',rov:'Vincenti di rovescio',spc:'Colpi speciali',sma:'Smash',errnf:'Errori non forzati',errfo:'Errori forzati',cmb:'Rimonte',mps:'Match point annullati',lk:'Punti fortuna'},
   op:{gte:(v,t)=>v>=t,lte:(v,t)=>v<=t,eq:(v,t)=>v===t},opL:{gte:'≥',lte:'≤',eq:'='},
-  SUGG:[{icon:'🧱',name:'Il Muro',metric:'mps',op:'gte',threshold:5},{icon:'⚡',name:'Servizio letale',metric:'ac',op:'gte',threshold:10},{icon:'🧠',name:'Cecchino',metric:'errnf',op:'lte',threshold:3},{icon:'💣',name:'Bombardiere',metric:'sma',op:'gte',threshold:8},{icon:'🔥',name:'Rimontista',metric:'cmb',op:'gte',threshold:3},{icon:'🍀',name:'Fortunato sfacciato',metric:'lk',op:'gte',threshold:8},{icon:'👑',name:'Leggenda',metric:'elo',op:'gte',threshold:1500}],
+  SUGG:[{icon:'🧱',name:'Il Muro',metric:'mps',op:'gte',threshold:5},{icon:'⚡',name:'Servizio letale',metric:'ac',op:'gte',threshold:10},{icon:'🧠',name:'Cecchino',metric:'errnf',op:'lte',threshold:3,minMatches:10},{icon:'💣',name:'Bombardiere',metric:'sma',op:'gte',threshold:8},{icon:'🔥',name:'Rimontista',metric:'cmb',op:'gte',threshold:3},{icon:'🍀',name:'Fortunato sfacciato',metric:'lk',op:'gte',threshold:8},{icon:'👑',name:'Leggenda',metric:'elo',op:'gte',threshold:1500}],
   init(){$('trophySuggest').innerHTML=this.SUGG.map((s,i)=>`<button class="chip" onclick="Trophies.suggest(${i})">${s.icon} ${esc(s.name)}</button>`).join('');},
-  suggest(i){const s=this.SUGG[i];$('aI').value=s.icon;$('aN').value=s.name;$('aM').value=s.metric;$('aOp').value=s.op;$('aT').value=s.threshold;},
+  suggest(i){const s=this.SUGG[i];$('aI').value=s.icon;$('aN').value=s.name;$('aM').value=s.metric;$('aOp').value=s.op;$('aT').value=s.threshold;$('aMin').value=s.minMatches||1;},
   create(){const name=$('aN').value.trim();const th=parseFloat($('aT').value);if(!name||isNaN(th)){toast('Compila nome e soglia','err');return;}
-    DB.trophies.push({id:uid(),icon:$('aI').value,name,metric:$('aM').value,op:$('aOp').value,threshold:th});Store.save();this.render();$('aN').value='';$('aT').value='';toast('Trofeo creato');
+    const minMatches=Math.max(1,parseInt($('aMin').value,10)||1);
+    DB.trophies.push({id:uid(),icon:$('aI').value,name,metric:$('aM').value,op:$('aOp').value,threshold:th,minMatches});Store.save();this.render();$('aN').value='';$('aT').value='';$('aMin').value='';toast('Trofeo creato');
     DB.players.forEach(p=>this.check(p));Store.save();},
   render(){const l=$('trophyList');if(!DB.trophies.length){l.innerHTML=`<div class="empty">${ic('award')}<br>Nessun trofeo configurato.</div>`;return;}
     l.innerHTML=DB.trophies.map(t=>{const holders=DB.players.filter(p=>p.trophies.includes(t.icon+' '+t.name)).map(p=>esc(p.name));
-      return `<div class="item"><div class="av" style="font-size:1.3rem">${t.icon}</div><div class="it-b"><div class="it-t">${esc(t.name)}</div><div class="it-s">${this.label[t.metric]||t.metric} ${this.opL[t.op]||'≥'} ${t.threshold}${holders.length?' · 🏅 '+holders.join(', '):''}</div></div><button class="icb danger" onclick="Trophies.remove('${t.id}')">${ic('trash')}</button></div>`;}).join('');},
+      return `<div class="item"><div class="av" style="font-size:1.3rem">${esc(t.icon)}</div><div class="it-b"><div class="it-t">${esc(t.name)}</div><div class="it-s">${esc(this.label[t.metric]||t.metric)} ${this.opL[t.op]||'≥'} ${esc(t.threshold)}${(t.minMatches||1)>1?' · dopo almeno '+esc(t.minMatches)+' partite':''}${holders.length?' · 🏅 '+holders.join(', '):''}</div></div><button class="icb danger" onclick="Trophies.remove('${t.id}')">${ic('trash')}</button></div>`;}).join('');},
   remove(id){DB.trophies=DB.trophies.filter(t=>t.id!==id);Store.save();this.render();},
-  check(p){DB.trophies.forEach(t=>{const g=this.metric[t.metric];if(!g)return;const cmp=this.op[t.op]||this.op.gte;const label=`${t.icon} ${t.name}`;
+  check(p){DB.trophies.forEach(t=>{const g=this.metric[t.metric];if(!g)return;if((p.st.matches||0)<Math.max(1,t.minMatches||1))return;const cmp=this.op[t.op]||this.op.gte;const label=`${t.icon} ${t.name}`;
     if(cmp(g(p),t.threshold)&&!p.trophies.includes(label)){p.trophies.push(label);const d=document.createElement('div');d.className='toast tr';d.textContent=`🏆 ${p.name} ha sbloccato: ${t.name} ${t.icon}`;$('toasts').appendChild(d);setTimeout(()=>d.remove(),4200);}});}
 };
 
@@ -1701,6 +1778,20 @@ const Tourn={
     if(!pById(m.p1)||!pById(m.p2)){toast('Un atleta non è più nel roster','err');return;}
     Router.go('play');$('m1').value=m.p1;$('m2').value=m.p2;Setup.onPlayersChange();Opts.set('optCat',t.elo?'u':'a');
     Setup.start({tourId:tid,tourRef:{type,ri,mi}});},
+  /* Toglie dal torneo il risultato di una partita eliminata: la sfida torna da giocare e il
+     torneo, se era concluso, torna in corso. Se il vincitore ha già giocato il turno
+     successivo restituisce blocked: va eliminata prima quella partita. dry = solo verifica. */
+  unlink(matchId,dry){
+    for(const t of DB.tournaments){
+      if(t.type==='e'){for(let ri=0;ri<t.rounds.length;ri++){const mi=t.rounds[ri].findIndex(x=>x.matchId===matchId);if(mi<0)continue;
+          const nx=t.rounds[ri+1];const next=nx?nx[Math.floor(mi/2)]:null;
+          if(next&&next.matchId)return {t,blocked:true};
+          if(!dry){const s=t.rounds[ri][mi];s.matchId=null;s.winner=null;if(next){if(mi%2===0)next.p1=null;else next.p2=null;}if(t.status==='completed')t.status='active';}
+          return {t};}}
+      else{const s=(t.matches||[]).find(x=>x.matchId===matchId);if(s){if(!dry){s.matchId=null;s.winner=null;if(t.status==='completed')t.status='active';}return {t};}}
+    }
+    return null;
+  },
   advance(tid,ref,matchId,winnerId){const t=DB.tournaments.find(x=>x.id===tid);if(!t)return;
     if(ref.type==='e'){const m=t.rounds[ref.ri][ref.mi];m.matchId=matchId;m.winner=winnerId;const nx=t.rounds[ref.ri+1];
       if(nx){const slot=nx[Math.floor(ref.mi/2)];if(ref.mi%2===0)slot.p1=winnerId;else slot.p2=winnerId;}else t.status='completed';}
@@ -1807,7 +1898,7 @@ const Settings={
     [['swTts','tts'],['swVoice','voiceOn'],['swWake','wakeRequired'],['swHaptics','haptics']].forEach(([id,k])=>$(id).setAttribute('aria-checked',DB.settings[k]!==false?'true':'false'));
     $('selUndeclared').value=DB.settings.undeclaredShot||'ask';$('cG').value=DB.settings.gemini||'';$('cGM').value=DB.settings.geminiModel||'auto';
     if(DB.settings.gemini&&DB.settings.geminiOk){$('gStatus').style.display='block';$('gStatus').innerHTML='✅ <b>Chiave verificata</b> in un test precedente. Coach IA e interpretazione vocale IA attivi.';}
-    Drive.loadForm();},
+    Drive.loadForm();StorageInfo.render();},
   accent(k){DB.settings.accent=k;Store.save();Theme.apply();this.render();},
   toggle(k,btn){DB.settings[k]=!(DB.settings[k]!==false);Store.save();btn.setAttribute('aria-checked',DB.settings[k]?'true':'false');
     if(k==='voiceOn'&&Tracker.m&&$('tracker').classList.contains('on')){if(DB.settings.voiceOn)Voice.start();else Voice.stop();}
@@ -1817,14 +1908,17 @@ const Settings={
 
 /* ═══ BACKUP ═══ */
 const Backup={
-  exportJSON(){const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pingy-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('Backup esportato');},
-  importJSON(ev){const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=async e=>{try{const d=JSON.parse(e.target.result);if(!d||!Array.isArray(d.players))throw new Error('formato');
+  /* Copia dei dati senza la chiave Gemini: vale per il file esportato e per Drive */
+  snapshot(){const d=deep(DB);if(d.settings){delete d.settings.gemini;delete d.settings.geminiOk;}return d;},
+  exportJSON(){const blob=new Blob([JSON.stringify(this.snapshot(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pingy-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('Backup esportato (senza la chiave Gemini)');},
+  importJSON(ev){const f=ev.target.files[0];if(!f)return;if(f.size>25*1024*1024){toast('File troppo grande per essere un backup di Pingy','err');ev.target.value='';return;}const rd=new FileReader();rd.onload=async e=>{try{const d=JSON.parse(e.target.result);if(!Clean.obj(d)||!Array.isArray(d.players))throw new Error('formato');
       const ok=await Confirm.ask(`Importare il backup (${d.players.length} atleti, ${(d.matches||[]).length} partite)? Sovrascrive i dati locali.`,'Importa',true);if(!ok)return;
-      const keepKey=DB.settings.gemini,keepOk=DB.settings.geminiOk;DB=d;Store.migrate();if(!DB.settings.gemini){DB.settings.gemini=keepKey;DB.settings.geminiOk=keepOk;}Store.save();toast('Backup importato');location.reload();}
+      const keepKey=DB.settings.gemini,keepOk=DB.settings.geminiOk;DB=d;Store.migrate();DB.settings.gemini=keepKey;DB.settings.geminiOk=keepOk;Store.save();toast('Backup importato');location.reload();}
     catch(err){toast('File non valido','err');}};rd.readAsText(f);ev.target.value='';},
   async wipe(){const mode=$('dF').value;const ok=await Confirm.ask(mode==='a'?'HARD RESET: verranno cancellati TUTTI i dati (atleti, partite, tornei, trofei). Continuare?':'Cancellare le partite registrate oggi? Gli effetti su ELO e statistiche verranno annullati dove possibile.',mode==='a'?'Cancella tutto':'Cancella',true);if(!ok)return;
     if(mode==='a'){DB={players:[],matches:[],tournaments:[],trophies:[],settings:DB.settings};Tracker.clearLive();Tracker.m=null;}
-    else{const today=new Date().toDateString();const todays=DB.matches.filter(m=>new Date(m.date).toDateString()===today);
+    else{const today=new Date().toDateString();const todays=DB.matches.filter(m=>new Date(m.date).toDateString()===today).sort((a,b)=>b.date-a.date);
+      todays.forEach(m=>Tourn.unlink(m.id)); // dalla più recente: i turni successivi si liberano per primi
       todays.forEach(m=>{if(!m.impact)return;['a','b'].forEach(k=>{const rec=m.impact[k];if(!rec)return;const p=pById(rec.id);if(!p)return;if(rec.eloD){p.elo-=rec.eloD;p.eloHist.push({d:Date.now(),e:p.elo});}Object.keys(rec.stD||{}).forEach(key=>{p.st[key]=Math.max(0,(p.st[key]||0)-rec.stD[key]);});Object.keys(rec.cardD||{}).forEach(key=>{p.cardSt[key]=Math.max(0,(p.cardSt[key]||0)-rec.cardD[key]);});});});
       DB.matches=DB.matches.filter(m=>new Date(m.date).toDateString()!==today);}
     Store.save();Roster.render();History.render();Tourn.render();Setup.fill();$('liveBanner').style.display='none';$('livePill').classList.remove('on');toast('Cancellazione completata');}
@@ -1872,7 +1966,7 @@ const Drive={
   cachedToken(){try{const c=JSON.parse(localStorage.getItem(this.TOK)||'null');if(c&&c.tok&&Date.now()<c.exp)return c.tok;}catch(e){}return null;},
   clearToken(){this.token=null;try{localStorage.removeItem(this.TOK);}catch(e){}},
   loadGSI(cb){if(window.google&&google.accounts)return cb();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=cb;s.onerror=()=>toast('Impossibile caricare Google Identity (offline?)','err');document.head.appendChild(s);},
-  collect(){const d=deep(DB);if(d.settings){delete d.settings.gemini;delete d.settings.geminiOk;}d.updated=this.updated()||new Date().toISOString();return d;},
+  collect(){const d=Backup.snapshot();d.updated=this.updated()||new Date().toISOString();return d;},
   applyRemote(d){const keepKey=DB.settings.gemini,keepOk=DB.settings.geminiOk;DB=d;Store.migrate();DB.settings.gemini=keepKey;DB.settings.geminiOk=keepOk;Store.save();try{localStorage.setItem(this.TOUCH,d.updated||new Date().toISOString());}catch(e){}},
   hasLocal(){return DB.players.length>0||DB.matches.length>0;},
   silentAuth(){const s=this.settings();if(!s.cid)return;this.loadGSI(()=>{try{this.client=google.accounts.oauth2.initTokenClient({client_id:s.cid,scope:'https://www.googleapis.com/auth/drive.appdata',callback:async t=>{if(t&&t.access_token){this.saveToken(t);await this.syncOnStart();$('driveStatus').textContent='✅ Sincronizzato con Drive.';}},error_callback:()=>{}});this.client.requestAccessToken({prompt:''});}catch(e){}});},
@@ -1901,7 +1995,51 @@ const Drive={
   }
 };
 
-/* ═══ PWA: manifest inline, banner installazione, pulizia SW residui ═══ */
+/* ═══ PIÙ SCHEDE APERTE ═══
+   Ogni salvataggio scrive l'intero archivio: con due schede aperte, l'ultima a salvare
+   cancellava le modifiche dell'altra. Ora ogni scheda ricarica i dati quando un'altra li
+   cambia (evento "storage") e segue la stessa partita in corso. */
+const Sync={
+  lastToast:0,
+  init(){window.addEventListener('storage',e=>{try{
+    if(e.storageArea!==localStorage)return;
+    if(e.key===Store.KEY&&e.newValue)this.data();
+    else if(e.key===Store.LIVE)this.live(e.newValue);
+  }catch(err){}});},
+  data(){
+    Store.load();Theme.apply();
+    Roster.render();Setup.fill();History.render();Router.onEnter(Router.cur);
+    if(Date.now()-this.lastToast>10000){this.lastToast=Date.now();toast('Dati aggiornati da un\'altra scheda');}
+  },
+  live(raw){
+    const T=Tracker;let m=null;try{m=raw?JSON.parse(raw):null;}catch(e){}
+    if(!T.m){if(m&&m.status==='live')T.restore();return;}
+    const open=$('tracker').classList.contains('on');
+    if(m&&m.id===T.m.id&&m.status==='live'){
+      /* stessa partita segnata nell'altra scheda: si adotta il registro punti, senza riscriverlo */
+      T.m.shotLog=Clean.log(m.shotLog);Engine.replay(T.m);
+      if(open){T.renderScore();if(T.m.pendingWinner!=null){const w=T.m.pendingWinner;$('endOvTxt').textContent=pName(w===0?T.m.p1:T.m.p2)+' vince!';$('endOvSub').textContent='Set '+T.m.setsWon.join('-')+' · '+T.m.sets.map(s=>s.join('-')).join(', ');$('endOv').classList.add('on');}else $('endOv').classList.remove('on');}
+      else{T.updatePill();const s=Engine.cur(T.m);$('liveBannerTxt').textContent=`${pName(T.m.p1)} vs ${pName(T.m.p2)} · set ${T.m.setsWon[0]}-${T.m.setsWon[1]} · ${s[0]}-${s[1]}`;}
+      return;
+    }
+    /* partita chiusa o sostituita nell'altra scheda */
+    T.teardown();T.m=null;$('tracker').classList.remove('on');$('livePill').classList.remove('on');$('liveBanner').style.display='none';
+    toast(m?'Un\'altra scheda ha avviato una nuova partita':'La partita in corso è stata chiusa in un\'altra scheda');
+    if(m)T.restore();
+  }
+};
+
+/* ═══ ARCHIVIAZIONE: spazio persistente e occupazione ═══ */
+const StorageInfo={
+  async persist(){try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist();}catch(e){}this.render();},
+  async render(){const el=$('storeInfo');if(!el)return;let p=null;
+    try{if(navigator.storage&&navigator.storage.persisted)p=await navigator.storage.persisted();}catch(e){}
+    let n=0;try{n=(localStorage.getItem(Store.KEY)||'').length;}catch(e){}
+    const size=n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
+    el.textContent='Dati salvati: '+size+' su circa 5 MB disponibili nel browser · Archiviazione persistente: '+(p===true?'attiva':p===false?'non garantita (installare l\'app aiuta a ottenerla)':'non supportata da questo browser');}
+};
+
+/* ═══ PWA: manifest inline, banner installazione, service worker per l'uso offline ═══ */
 const PWA={
   deferred:null,KEY:'pingy_install_dismiss',
   standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;},
@@ -1911,8 +2049,18 @@ const PWA={
         const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man));document.head.appendChild(l);}}catch(e){}
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this.deferred=e;let dis=0;try{dis=+localStorage.getItem(this.KEY)||0;}catch(e2){}if(!this.standalone()&&Date.now()-dis>7*24*3600*1000)$('instBanner').classList.add('on');});
     window.addEventListener('appinstalled',()=>{$('instBanner').classList.remove('on');try{localStorage.removeItem(this.KEY);}catch(e){}});
-    try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});if(window.caches&&caches.keys)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{});}catch(e){}
+    this.sw();
   },
+  /* Registra sw.js per aprire l'app senza rete. Sullo stesso indirizzo github.io vivono
+     altre app: si tocca solo la registrazione con lo scope di Pingy, e la si sostituisce
+     soltanto se appartiene a uno script diverso da sw.js. Le cache delle altre app
+     restano intatte (prima venivano cancellate tutte a ogni apertura). */
+  sw(){try{
+    if(!('serviceWorker' in navigator)||!window.isSecureContext||location.protocol==='file:')return;
+    const scope=new URL('./',location.href).href;
+    navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{const w=r.active||r.waiting||r.installing;if(r.scope===scope&&w&&!/\/sw\.js(\?|$)/.test(w.scriptURL))r.unregister();})).catch(()=>{});
+    navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+  }catch(e){}},
   async install(){$('instBanner').classList.remove('on');if(this.deferred){this.deferred.prompt();try{await this.deferred.userChoice;}catch(e){}this.deferred=null;}else if(this.standalone())toast('Pingy è già installata');else toast('Apri il menu del browser e scegli "Aggiungi a schermata Home"');},
   dismiss(){try{localStorage.setItem(this.KEY,String(Date.now()));}catch(e){}$('instBanner').classList.remove('on');}
 };
@@ -1922,7 +2070,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   Store.load();Theme.init();Router.init();Setup.init();Tourn.init();Trophies.init();Coach.init();Settings.init();PWA.init();
   $('varVid').addEventListener('ended',()=>VAR.next());
   $('pPv').addEventListener('contextmenu',e=>{e.preventDefault();Cam.open();});
-  Roster.render();Setup.fill();History.render();Tourn.render();Tracker.restore();Drive.auto();
+  Roster.render();Setup.fill();History.render();Tourn.render();Tracker.restore();Drive.auto();Sync.init();
+  if(DB.matches.length)StorageInfo.persist();else StorageInfo.render();
   window.addEventListener('beforeunload',()=>{if(Tracker.m){Tracker.m.elapsedMs=Engine.elapsedMs(Tracker.m);Tracker.persist();}});
 });
 </script>
