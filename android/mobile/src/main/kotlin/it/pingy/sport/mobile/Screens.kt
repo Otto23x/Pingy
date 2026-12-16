@@ -133,7 +133,22 @@ private fun title(r: MatchRecord): String = r.setup.format.sport.label + if (r.s
 
 /* ═══ Partite ═══ */
 @Composable
-private fun MatchList(list: List<MatchRecord>, onOpen: (String) -> Unit) = Page("Partite", "Le sessioni arrivano dall'orologio appena è collegato") {
+private fun MatchList(list: List<MatchRecord>, onOpen: (String) -> Unit) {
+    val syncing by Repo.syncing.collectAsState()
+    val syncStatus by Repo.syncStatus.collectAsState()
+    MatchListPage(list, syncing, syncStatus, onOpen)
+}
+
+@Composable
+private fun MatchListPage(list: List<MatchRecord>, syncing: Boolean, syncStatus: String?, onOpen: (String) -> Unit) = Page("Partite", "Le sessioni arrivano dall'orologio via Bluetooth, da sole o con il pulsante") {
+    item {
+        Column {
+            Button(onClick = { Repo.syncNow() }, enabled = !syncing, modifier = Modifier.fillMaxWidth()) {
+                Text(if (syncing) "Sincronizzo…" else "Sincronizza con l'orologio")
+            }
+            if (syncStatus != null) Text(syncStatus, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+        }
+    }
     if (list.isEmpty()) item { Section("Nessuna sessione") { Text("Gioca una partita con l'orologio: il riepilogo comparirà qui.") } }
     for (r in list) item {
         Card(Modifier.fillMaxWidth().clickable { onOpen(r.setup.id) }) {

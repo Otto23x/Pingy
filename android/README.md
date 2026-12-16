@@ -52,7 +52,12 @@ I colpi si leggono solo se l'orologio sta sul braccio che impugna la racchetta.
 **Riscaldamento**: l'anello si riempie con battito, regolarità dei colpi e tempo; quando è pieno sei pronto e tocchi "Gioca".
 **Allenamento**: scegli un esercizio, per esempio 50 rovesci; l'orologio conta i colpi e misura la regolarità.
 
-Le sessioni salvate arrivano all'app sul telefono appena orologio e telefono sono collegati.
+Le sessioni salvate passano al telefono via Bluetooth, attraverso il collegamento che orologio e telefono hanno già (app OHealth sul OnePlus Watch, Galaxy Wearable sul Galaxy Watch). Di solito arrivano da sole. Se non le vedi:
+
+- sul telefono, nella scheda Partite, tocca **Sincronizza con l'orologio**: legge tutte le sessioni in attesa e dice se l'orologio è collegato;
+- sull'orologio, nella schermata iniziale o in Impostazioni, tocca **Sincronizza con il telefono**: reinvia tutte le sessioni e riceve profilo e opzioni scelti sul telefono.
+
+Se il telefono non è raggiungibile, le sessioni restano in coda e partono appena si ricollega.
 
 ## Cosa è stimato e cosa no
 

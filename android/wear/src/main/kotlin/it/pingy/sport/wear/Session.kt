@@ -386,10 +386,18 @@ object Session {
         }
     }
 
-    fun resendAll() {
+    /**
+     * Sincronizzazione manuale, via Bluetooth tramite il telefono associato: reinvia tutte le sessioni
+     * salvate e il modello dei colpi, poi legge profilo e opzioni scelti sul telefono.
+     * Se il telefono non è raggiungibile, i dati restano in coda e partono appena si ricollega.
+     */
+    fun syncNow() {
         scope.launch {
+            _state.update { it.copy(message = "Sincronizzo…") }
+            val phones = runCatching { Wearable.getNodeClient(app).connectedNodes.await() }.getOrNull()
+            var sent = 0
             matchesDir().listFiles()?.forEach { f ->
-                runCatching { send(PingyJson.decodeFromString(MatchRecord.serializer(), f.readText())) }
+                runCatching { send(PingyJson.decodeFromString(MatchRecord.serializer(), f.readText())); sent++ }
             }
             runCatching {
                 val req = PutDataMapRequest.create("/model").apply {
@@ -398,7 +406,13 @@ object Session {
                 }.asPutDataRequest()
                 Wearable.getDataClient(app).putDataItem(req).await()
             }
-            _state.update { it.copy(message = "Partite inviate al telefono") }
+            pullFromPhone()
+            val msg = when {
+                phones == null -> "Servizi Google non disponibili sull'orologio"
+                phones.isEmpty() -> "Telefono non raggiungibile: $sent sessioni in coda, partono appena si collega"
+                else -> "Sincronizzato: $sent sessioni inviate"
+            }
+            _state.update { it.copy(prefs = it.prefs + 1, message = msg) }
         }
     }
 

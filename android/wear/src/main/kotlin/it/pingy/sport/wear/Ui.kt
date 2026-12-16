@@ -118,6 +118,7 @@ private fun Home(s: UiState) = Menu {
     item { Item("Partita", "Segna i punti, al resto pensano i sensori", primary = !Session.hasLive()) { Session.chooseKind(SessionKind.MATCH); Session.go(Screen.SPORT) } }
     item { Item("Riscaldamento", "Ti dice quando sei pronto") { Session.chooseKind(SessionKind.WARMUP); Session.go(Screen.SPORT) } }
     item { Item("Allenamento", "Esercizi a obiettivo") { Session.chooseKind(SessionKind.DRILL); Session.go(Screen.SPORT) } }
+    item { Item("Sincronizza con il telefono") { Session.syncNow() } }
     item { Item("Impostazioni") { Session.go(Screen.SETTINGS) } }
 }
 
@@ -324,6 +325,6 @@ private fun SettingsScreen(s: UiState) {
         item { Item("Sensibilità ai colpi", listOf("Automatica", "Alta", "Massima")[st.sensitivity.coerceIn(0, 2)]) { Session.updateSettings { it.copy(sensitivity = (it.sensitivity + 1) % 3) } } }
         item { Item("Schermo acceso in partita", onOff(st.keepScreenOn)) { Session.updateSettings { it.copy(keepScreenOn = !it.keepScreenOn) } } }
         item { Item("Calibra i colpi", "5 dritti e 5 rovesci a vuoto") { Session.startCalibration(s.sport) } }
-        item { Item("Reinvia le partite al telefono") { Session.resendAll() } }
+        item { Item("Sincronizza con il telefono", "Invia le sessioni e riceve profilo e opzioni") { Session.syncNow() } }
     }
 }

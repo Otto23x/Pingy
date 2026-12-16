@@ -1,6 +1,7 @@
 package it.pingy.sport.mobile
 
 import android.content.Context
+import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import it.pingy.sport.core.MatchRecord
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
 /** Archivio sul telefono: una partita per file JSON, profilo e opzioni nelle preferenze. */
@@ -80,6 +82,60 @@ object Repo {
         val g = goals.value.let { if (id in it) it - id else it + id }
         goals.value = g
         app.getSharedPreferences("pingy", Context.MODE_PRIVATE).edit().putStringSet("goals", g).apply()
+    }
+
+    /** Stato della sincronizzazione manuale, mostrato sotto il pulsante. */
+    val syncing = MutableStateFlow(false)
+    val syncStatus = MutableStateFlow<String?>(null)
+
+    /**
+     * Sincronizzazione manuale con l'orologio, via Bluetooth tramite i servizi Google.
+     * Legge tutte le sessioni che l'orologio ha messo in coda (anche quelle perse se l'app era chiusa)
+     * e reinvia profilo e opzioni.
+     */
+    fun syncNow() {
+        if (syncing.value) return
+        syncing.value = true
+        syncStatus.value = null
+        scope.launch {
+            val msg = runCatching {
+                val watches = Wearable.getNodeClient(app).connectedNodes.await()
+                val before = _matches.value.map { it.setup.id }.toSet()
+                val client = Wearable.getDataClient(app)
+                val items = client.dataItems.await()
+                var failed = 0
+                try {
+                    for (item in items) {
+                        val path = item.uri.path ?: continue
+                        val map = DataMapItem.fromDataItem(item).dataMap
+                        when {
+                            path.startsWith("/match/") -> {
+                                val asset = map.getAsset("json") ?: continue
+                                val text = withTimeoutOrNull(15_000) {
+                                    client.getFdForAsset(asset).await().inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+                                }
+                                val r = text?.let { t -> runCatching { PingyJson.decodeFromString(MatchRecord.serializer(), t) }.getOrNull() }
+                                if (r != null) save(r) else failed++
+                            }
+                            path == "/model" -> map.getString("json")?.let { j ->
+                                runCatching { saveModel(PingyJson.decodeFromString(PersonalModel.serializer(), j)) }
+                            }
+                        }
+                    }
+                } finally { items.release() }
+                push("/profile", PingyJson.encodeToString(Profile.serializer(), profile.value))
+                push("/settings", PingyJson.encodeToString(Settings.serializer(), settings.value))
+                val added = _matches.value.count { it.setup.id !in before }
+                buildString {
+                    append(if (watches.isEmpty()) "Orologio non collegato. " else "Orologio collegato. ")
+                    append(if (added == 0) "Nessuna sessione nuova" else "$added sessioni nuove")
+                    if (failed > 0) append(" · $failed non ancora arrivate, riprova tra poco")
+                    if (watches.isEmpty()) append(". Controlla il Bluetooth e l'app dell'orologio (OHealth o Galaxy Wearable)")
+                }
+            }.getOrElse { "Sincronizzazione non riuscita: servizi Google Play non disponibili" }
+            syncStatus.value = msg
+            syncing.value = false
+        }
     }
 
     /** Invia all'orologio profilo e opzioni: l'orologio li legge all'avvio della sessione successiva. */
