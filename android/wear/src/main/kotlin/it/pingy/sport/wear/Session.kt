@@ -81,6 +81,11 @@ data class UiState(
     val calibrationStep: Int = 0,
     val calibrationCount: Int = 0,
     val finished: Boolean = false,
+    /** Partita in pausa: cronometro fermo, sensori spenti, punti bloccati. */
+    val paused: Boolean = false,
+    /** Chi ha vinto l'ultimo punto segnato (per il lampo di conferma) e quanti punti si sono giocati. */
+    val lastWinner: Side? = null,
+    val pointsPlayed: Int = 0,
     val summary: MatchRecord? = null,
     val message: String? = null,
     /** Cambia quando cambiano opzioni o profilo, per ridisegnare le impostazioni. */
@@ -104,6 +109,11 @@ object Session {
     private var live: LiveMatch? = null
     private var setup: MatchSetup? = null
     private var startElapsed = 0L
+    private var pausedTotal = 0L
+    private var pausedAt = 0L
+    /** Quando sono cambiati l'ultima volta opzioni e profilo: vince la modifica più recente, sull'orologio o sul telefono. */
+    private var settingsT = 0L
+    private var profileT = 0L
     private val lock = Any()
     private val pending = mutableListOf<StrokeRecord>()
     private val free = mutableListOf<StrokeRecord>()
@@ -141,6 +151,8 @@ object Session {
         runCatching { prefs.getString("settings", null)?.let { settings = PingyJson.decodeFromString(Settings.serializer(), it) } }
         runCatching { prefs.getString("profile", null)?.let { profile = PingyJson.decodeFromString(Profile.serializer(), it) } }
         runCatching { prefs.getString("model", null)?.let { model = PingyJson.decodeFromString(PersonalModel.serializer(), it) } }
+        settingsT = prefs.getLong("settingsT", 0L)
+        profileT = prefs.getLong("profileT", 0L)
         restoreLive()
         scope.launch { pullFromPhone() }
     }
@@ -150,11 +162,47 @@ object Session {
             .putString("settings", PingyJson.encodeToString(Settings.serializer(), settings))
             .putString("profile", PingyJson.encodeToString(Profile.serializer(), profile))
             .putString("model", PingyJson.encodeToString(PersonalModel.serializer(), model))
+            .putLong("settingsT", settingsT)
+            .putLong("profileT", profileT)
             .apply()
     }
 
-    fun updateSettings(f: (Settings) -> Settings) { settings = f(settings); persistPrefs(); _state.update { it.copy(prefs = it.prefs + 1) } }
-    fun updateProfile(f: (Profile) -> Profile) { profile = f(profile); persistPrefs(); _state.update { it.copy(prefs = it.prefs + 1) } }
+    fun updateSettings(f: (Settings) -> Settings) {
+        settings = f(settings); settingsT = System.currentTimeMillis(); persistPrefs()
+        _state.update { it.copy(prefs = it.prefs + 1) }
+        publish("/watch/settings", PingyJson.encodeToString(Settings.serializer(), settings), settingsT)
+    }
+
+    fun updateProfile(f: (Profile) -> Profile) {
+        profile = f(profile); profileT = System.currentTimeMillis(); persistPrefs()
+        _state.update { it.copy(prefs = it.prefs + 1) }
+        publish("/watch/profile", PingyJson.encodeToString(Profile.serializer(), profile), profileT)
+    }
+
+    /** Opzioni o profilo cambiati sul telefono: si applicano solo se più recenti di quelli dell'orologio. */
+    fun fromPhone(path: String, json: String, t: Long) {
+        runCatching {
+            when (path) {
+                "/settings" -> if (t > settingsT) { settings = PingyJson.decodeFromString(Settings.serializer(), json); settingsT = t } else return
+                "/profile" -> if (t > profileT) { profile = PingyJson.decodeFromString(Profile.serializer(), json); profileT = t } else return
+                else -> return
+            }
+            persistPrefs()
+            _state.update { it.copy(prefs = it.prefs + 1) }
+        }
+    }
+
+    private fun publish(path: String, json: String, t: Long) {
+        scope.launch {
+            runCatching {
+                val req = PutDataMapRequest.create(path).apply {
+                    dataMap.putString("json", json)
+                    dataMap.putLong("t", t)
+                }.asPutDataRequest().setUrgent()
+                Wearable.getDataClient(app).putDataItem(req).await()
+            }
+        }
+    }
     fun go(s: Screen) = _state.update { it.copy(screen = s, message = null) }
     fun chooseSport(s: Sport) = _state.update { it.copy(sport = s, screen = Screen.FORMAT) }
     fun chooseFormat(f: MatchFormat) = _state.update { it.copy(format = f, screen = Screen.SERVE) }
@@ -165,7 +213,7 @@ object Session {
     fun startMatch(first: Side, wearerFirstInTeam: Boolean) {
         val s = _state.value
         begin(MatchSetup(UUID.randomUUID().toString(), System.currentTimeMillis(), SessionKind.MATCH, s.format, first, wearerFirstInTeam, profile = profile))
-        _state.update { it.copy(screen = Screen.LIVE, view = live?.view(), finished = false, summary = null) }
+        _state.update { it.copy(screen = Screen.LIVE, view = live?.view(), finished = false, summary = null, lastWinner = null, pointsPlayed = 0) }
     }
 
     fun startWarmup(sport: Sport) {
@@ -190,7 +238,8 @@ object Session {
         synchronized(lock) { pending.clear(); free.clear(); hr.clear() }
         pointsSinceAsk = 99; steps = 0; stepBase = -1f
         startElapsed = SystemClock.elapsedRealtime()
-        _state.update { it.copy(strokeCount = 0, lastStroke = null, hr = null, askHowFor = null, question = null, recap = emptyList(), version = 0) }
+        pausedTotal = 0L
+        _state.update { it.copy(paused = false, strokeCount = 0, lastStroke = null, hr = null, askHowFor = null, question = null, recap = emptyList(), version = 0) }
         startService()
         persistLive()
     }
@@ -265,7 +314,7 @@ object Session {
 
     fun point(winner: Side) {
         val lm = live ?: return
-        if (lm.finished) return
+        if (lm.finished || _state.value.paused) return
         val now = SystemClock.elapsedRealtime() - startElapsed
         val strokes = synchronized(lock) { pending.toList().also { pending.clear() } }
         val events = lm.addPoint(winner, now, if (profile.watchOnRacketArm) strokes else emptyList(), _state.value.hr)
@@ -278,6 +327,7 @@ object Session {
         _state.update {
             it.copy(
                 view = view, version = it.version + 1, finished = view.finished,
+                lastWinner = winner, pointsPlayed = lm.points.size,
                 askHowFor = if (settings.askHow) winner else null, question = q, recap = recap,
             )
         }
@@ -303,13 +353,39 @@ object Session {
 
     fun closeRecap() = _state.update { it.copy(recap = emptyList()) }
 
+    /* ═══ Pausa: cronometro fermo e sensori spenti, la partita resta in memoria ═══ */
+
+    fun pause() {
+        if (_state.value.paused || setup == null) return
+        pausedAt = SystemClock.elapsedRealtime()
+        stopSensors()
+        synchronized(lock) { pending.clear() }
+        _state.update { it.copy(paused = true, askHowFor = null, question = null, recap = emptyList()) }
+        persistLive()
+    }
+
+    fun resume() {
+        if (!_state.value.paused) return
+        pausedTotal += SystemClock.elapsedRealtime() - pausedAt
+        startSensors()
+        _state.update { it.copy(paused = false) }
+    }
+
+    /** Tempo di gioco, pause escluse. */
+    fun elapsedMs(): Long {
+        if (setup == null) return 0L
+        val now = SystemClock.elapsedRealtime()
+        val pausing = if (_state.value.paused) now - pausedAt else 0L
+        return (now - startElapsed - pausedTotal - pausing).coerceAtLeast(0L)
+    }
+
     fun undo() {
         val lm = live ?: return
         val removed = lm.undo() ?: return
         // i colpi del punto annullato tornano in attesa: appartengono al punto che verrà assegnato
         synchronized(lock) { pending.addAll(0, removed.strokes) }
         if (settings.haptics) vibrate(longArrayOf(0, 40, 80, 40, 80, 40))
-        _state.update { it.copy(view = lm.view(), version = it.version + 1, finished = false, askHowFor = null, question = null, recap = emptyList()) }
+        _state.update { it.copy(view = lm.view(), version = it.version + 1, finished = false, askHowFor = null, question = null, recap = emptyList(), lastWinner = null, pointsPlayed = lm.points.size) }
         persistLive()
     }
 
@@ -342,7 +418,7 @@ object Session {
 
     fun record(): MatchRecord {
         val s = setup!!
-        val dur = SystemClock.elapsedRealtime() - startElapsed
+        val dur = elapsedMs()
         val base = MatchRecord(
             setup = s, freeStrokes = synchronized(lock) { free.toList() }, hr = hrSnapshot(), steps = steps,
             bursts = detector?.bursts ?: 0, endedAt = System.currentTimeMillis(), durationMs = dur,
@@ -366,7 +442,7 @@ object Session {
         }
         live = null; setup = null
         clearLive()
-        _state.update { it.copy(screen = Screen.HOME, view = null, summary = null, finished = false, message = if (save) "Sessione salvata" else null) }
+        _state.update { it.copy(paused = false, screen = Screen.HOME, view = null, summary = null, finished = false, message = if (save) "Sessione salvata" else null) }
     }
 
     private fun matchesDir() = File(app.filesDir, "matches").also { it.mkdirs() }
@@ -416,23 +492,18 @@ object Session {
         }
     }
 
-    /** Profilo e opzioni scelti sul telefono. Polso e mano restano quelli impostati sull'orologio. */
+    /** Profilo e opzioni scelti sul telefono, se più recenti di quelli dell'orologio. */
     suspend fun pullFromPhone() {
         runCatching {
             val items = Wearable.getDataClient(app).dataItems.await()
             try {
                 for (item in items) {
+                    val path = item.uri.path ?: continue
+                    if (path != "/profile" && path != "/settings") continue
                     val map = DataMapItem.fromDataItem(item).dataMap
-                    when (item.uri.path) {
-                        "/profile" -> map.getString("json")?.let { j ->
-                            val p = PingyJson.decodeFromString(Profile.serializer(), j)
-                            profile = p.copy(wrist = profile.wrist, racketHandRight = profile.racketHandRight)
-                        }
-                        "/settings" -> map.getString("json")?.let { j -> settings = PingyJson.decodeFromString(Settings.serializer(), j) }
-                    }
+                    map.getString("json")?.let { fromPhone(path, it, map.getLong("t")) }
                 }
             } finally { items.release() }
-            persistPrefs()
         }
     }
 
@@ -454,9 +525,14 @@ object Session {
             setup = r.setup
             live = LiveMatch(r.setup, r.points)
             startElapsed = SystemClock.elapsedRealtime() - r.durationMs
-            _state.update { it.copy(screen = Screen.LIVE, sport = r.setup.format.sport, format = r.setup.format, view = live?.view(), finished = live?.finished == true, message = "Partita ripresa") }
-            startService()
+            pausedTotal = 0L
+            _state.update { it.copy(screen = Screen.LIVE, sport = r.setup.format.sport, format = r.setup.format, view = live?.view(), finished = live?.finished == true, pointsPlayed = r.points.size, message = "Partita ripresa") }
         }.onFailure { f.delete() }
+    }
+
+    /** Riaccende sensori e servizio di una partita ripresa: va chiamato dall'attività, in primo piano. */
+    fun resumeServiceIfLive() {
+        if (setup != null && !_state.value.paused) runCatching { startService() }
     }
 
     fun hasLive(): Boolean = live != null

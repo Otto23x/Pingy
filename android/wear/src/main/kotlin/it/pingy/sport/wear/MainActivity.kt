@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Session.init(this)
+        Session.resumeServiceIfLive()
         requestMissingPermissions()
         // schermo acceso durante la partita, se l'utente lo ha scelto
         lifecycleScope.launch {

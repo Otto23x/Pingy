@@ -37,6 +37,20 @@
             </intent-filter>
         </activity>
 
+        <!-- profilo e opzioni dal telefono, via Bluetooth -->
+        <service
+            android:name=".PhoneListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:path="/profile" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:path="/settings" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".SessionService"
             android:exported="false"

@@ -46,11 +46,19 @@ jobs:
           RACQUET_KEY_ALIAS: ${{ secrets.RACQUET_KEY_ALIAS }}
           RACQUET_KEY_PASSWORD: ${{ secrets.RACQUET_KEY_PASSWORD }}
         run: ./gradlew :core:test :wear:assembleRelease :mobile:assembleRelease --console=plain
+      # Anteprime delle schermate (Robolectric): non bloccano la pubblicazione se qualcosa va storto
+      - name: Anteprime delle schermate
+        continue-on-error: true
+        run: ./gradlew :wear:testDebugUnitTest :mobile:testDebugUnitTest --console=plain
       - name: Prepara i file
         run: |
           mkdir -p out
           cp wear/build/outputs/apk/release/wear-release.apk out/Racquet-orologio.apk
           cp mobile/build/outputs/apk/release/mobile-release.apk out/Racquet-telefono.apk
+          mkdir -p anteprime
+          cp wear/build/anteprime/*.png mobile/build/anteprime/*.png anteprime/ 2>/dev/null || true
+          cp wear/build/test-results/testDebugUnitTest/*.xml mobile/build/test-results/testDebugUnitTest/*.xml anteprime/ 2>/dev/null || true
+          (cd anteprime && zip -q -r ../out/Racquet-anteprime.zip .) || true
       - name: Pubblica la versione
         uses: softprops/action-gh-release@v2
         with:
@@ -66,3 +74,4 @@ jobs:
           files: |
             android/out/Racquet-telefono.apk
             android/out/Racquet-orologio.apk
+            android/out/Racquet-anteprime.zip

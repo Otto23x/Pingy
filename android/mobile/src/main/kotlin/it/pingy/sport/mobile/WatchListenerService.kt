@@ -10,7 +10,7 @@ import it.pingy.sport.core.MatchRecord
 import it.pingy.sport.core.PersonalModel
 import it.pingy.sport.core.PingyJson
 
-/** Riceve dall'orologio le sessioni salvate e il modello personale dei colpi. Gira su un thread in background. */
+/** Riceve dall'orologio, via Bluetooth, le sessioni salvate, il modello dei colpi e le opzioni cambiate lì. Gira su un thread in background. */
 class WatchListenerService : WearableListenerService() {
 
     override fun onDataChanged(events: DataEventBuffer) {
@@ -29,6 +29,7 @@ class WatchListenerService : WearableListenerService() {
                         Repo.save(PingyJson.decodeFromString(MatchRecord.serializer(), text))
                     }
                     path == "/model" -> map.getString("json")?.let { Repo.saveModel(PingyJson.decodeFromString(PersonalModel.serializer(), it)) }
+                    path == "/watch/settings" || path == "/watch/profile" -> map.getString("json")?.let { Repo.fromWatch(path, it, map.getLong("t")) }
                 }
             }
         }

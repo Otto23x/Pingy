@@ -31,6 +31,9 @@ object Repo {
     val model = MutableStateFlow(PersonalModel())
     /** Obiettivi attivati dall'utente (id dei modelli in Goals.templates). */
     val goals = MutableStateFlow(setOf("matches3", "ue20"))
+    /** Quando sono cambiati opzioni e profilo: vince la modifica più recente, sul telefono o sull'orologio. */
+    private var settingsT = 0L
+    private var profileT = 0L
 
     fun init(ctx: Context) {
         if (::app.isInitialized) return
@@ -40,6 +43,9 @@ object Repo {
         runCatching { p.getString("settings", null)?.let { settings.value = PingyJson.decodeFromString(Settings.serializer(), it) } }
         runCatching { p.getString("model", null)?.let { model.value = PingyJson.decodeFromString(PersonalModel.serializer(), it) } }
         p.getStringSet("goals", null)?.let { goals.value = it.toSet() }
+        settingsT = p.getLong("settingsT", 0L)
+        profileT = p.getLong("profileT", 0L)
+        lastSync.value = p.getLong("lastSync", 0L).takeIf { it > 0 }
         reload()
     }
 
@@ -67,15 +73,37 @@ object Repo {
     }
 
     fun saveProfile(p: Profile) {
-        profile.value = p
-        app.getSharedPreferences("pingy", Context.MODE_PRIVATE).edit().putString("profile", PingyJson.encodeToString(Profile.serializer(), p)).apply()
-        push("/profile", PingyJson.encodeToString(Profile.serializer(), p))
+        profileT = System.currentTimeMillis()
+        storeProfile(p)
+        push("/profile", PingyJson.encodeToString(Profile.serializer(), p), profileT)
     }
 
     fun saveSettings(s: Settings) {
+        settingsT = System.currentTimeMillis()
+        storeSettings(s)
+        push("/settings", PingyJson.encodeToString(Settings.serializer(), s), settingsT)
+    }
+
+    private fun storeProfile(p: Profile) {
+        profile.value = p
+        app.getSharedPreferences("pingy", Context.MODE_PRIVATE).edit()
+            .putString("profile", PingyJson.encodeToString(Profile.serializer(), p)).putLong("profileT", profileT).apply()
+    }
+
+    private fun storeSettings(s: Settings) {
         settings.value = s
-        app.getSharedPreferences("pingy", Context.MODE_PRIVATE).edit().putString("settings", PingyJson.encodeToString(Settings.serializer(), s)).apply()
-        push("/settings", PingyJson.encodeToString(Settings.serializer(), s))
+        app.getSharedPreferences("pingy", Context.MODE_PRIVATE).edit()
+            .putString("settings", PingyJson.encodeToString(Settings.serializer(), s)).putLong("settingsT", settingsT).apply()
+    }
+
+    /** Opzioni o profilo cambiati sull'orologio: si tengono solo se più recenti. Non si rimandano indietro. */
+    fun fromWatch(path: String, json: String, t: Long) {
+        runCatching {
+            when (path) {
+                "/watch/settings" -> if (t > settingsT) { settingsT = t; storeSettings(PingyJson.decodeFromString(Settings.serializer(), json)) }
+                "/watch/profile" -> if (t > profileT) { profileT = t; storeProfile(PingyJson.decodeFromString(Profile.serializer(), json)) }
+            }
+        }
     }
 
     fun toggleGoal(id: String) {
@@ -84,22 +112,26 @@ object Repo {
         app.getSharedPreferences("pingy", Context.MODE_PRIVATE).edit().putStringSet("goals", g).apply()
     }
 
-    /** Stato della sincronizzazione manuale, mostrato sotto il pulsante. */
+    /** Stato della sincronizzazione con l'orologio. */
     val syncing = MutableStateFlow(false)
     val syncStatus = MutableStateFlow<String?>(null)
+    /** null = non ancora controllato. */
+    val watchConnected = MutableStateFlow<Boolean?>(null)
+    val lastSync = MutableStateFlow<Long?>(null)
 
     /**
      * Sincronizzazione manuale con l'orologio, via Bluetooth tramite i servizi Google.
      * Legge tutte le sessioni che l'orologio ha messo in coda (anche quelle perse se l'app era chiusa)
      * e reinvia profilo e opzioni.
      */
-    fun syncNow() {
+    fun syncNow(silent: Boolean = false) {
         if (syncing.value) return
         syncing.value = true
-        syncStatus.value = null
+        if (!silent) syncStatus.value = null
         scope.launch {
             val msg = runCatching {
                 val watches = Wearable.getNodeClient(app).connectedNodes.await()
+                watchConnected.value = watches.isNotEmpty()
                 val before = _matches.value.map { it.setup.id }.toSet()
                 val client = Wearable.getDataClient(app)
                 val items = client.dataItems.await()
@@ -120,11 +152,15 @@ object Repo {
                             path == "/model" -> map.getString("json")?.let { j ->
                                 runCatching { saveModel(PingyJson.decodeFromString(PersonalModel.serializer(), j)) }
                             }
+                            path == "/watch/settings" || path == "/watch/profile" -> map.getString("json")?.let { fromWatch(path, it, map.getLong("t")) }
                         }
                     }
                 } finally { items.release() }
-                push("/profile", PingyJson.encodeToString(Profile.serializer(), profile.value))
-                push("/settings", PingyJson.encodeToString(Settings.serializer(), settings.value))
+                if (profileT > 0) push("/profile", PingyJson.encodeToString(Profile.serializer(), profile.value), profileT)
+                if (settingsT > 0) push("/settings", PingyJson.encodeToString(Settings.serializer(), settings.value), settingsT)
+                val now = System.currentTimeMillis()
+                lastSync.value = now
+                app.getSharedPreferences("pingy", Context.MODE_PRIVATE).edit().putLong("lastSync", now).apply()
                 val added = _matches.value.count { it.setup.id !in before }
                 buildString {
                     append(if (watches.isEmpty()) "Orologio non collegato. " else "Orologio collegato. ")
@@ -133,18 +169,18 @@ object Repo {
                     if (watches.isEmpty()) append(". Controlla il Bluetooth e l'app dell'orologio (OHealth o Galaxy Wearable)")
                 }
             }.getOrElse { "Sincronizzazione non riuscita: servizi Google Play non disponibili" }
-            syncStatus.value = msg
+            if (!silent || msg.contains("nuove")) syncStatus.value = msg
             syncing.value = false
         }
     }
 
-    /** Invia all'orologio profilo e opzioni: l'orologio li legge all'avvio della sessione successiva. */
-    private fun push(path: String, json: String) {
+    /** Invia all'orologio profilo e opzioni, via Bluetooth: li riceve subito, anche ad app chiusa. */
+    private fun push(path: String, json: String, t: Long) {
         scope.launch {
             runCatching {
                 val req = PutDataMapRequest.create(path).apply {
                     dataMap.putString("json", json)
-                    dataMap.putLong("t", System.currentTimeMillis())
+                    dataMap.putLong("t", t)
                 }.asPutDataRequest().setUrgent()
                 Wearable.getDataClient(app).putDataItem(req).await()
             }
