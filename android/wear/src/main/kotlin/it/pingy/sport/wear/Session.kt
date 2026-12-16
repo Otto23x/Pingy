@@ -241,11 +241,12 @@ object Session {
             else -> synchronized(lock) { free += rec }
         }
         val all = synchronized(lock) { free.toList() }
+        val drillStroke = s.drillStroke
         _state.update {
             it.copy(
                 strokeCount = it.strokeCount + 1, lastStroke = rec,
                 readiness = if (s.kind == SessionKind.WARMUP) Warmup.readiness(all, hrSnapshot(), SystemClock.elapsedRealtime() - startElapsed, profile) else it.readiness,
-                drill = if (s.kind == SessionKind.DRILL && s.drillStroke != null) Drill.progress(all, s.drillStroke, s.drillTarget) else it.drill,
+                drill = if (s.kind == SessionKind.DRILL && drillStroke != null) Drill.progress(all, drillStroke, s.drillTarget) else it.drill,
             )
         }
         val d = _state.value.drill
