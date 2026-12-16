@@ -1,0 +1,68 @@
+# Compila Racquet (orologio e telefono) e pubblica i due file da installare.
+# Link fissi all'ultima versione:
+#   https://github.com/Otto23x/Pingy/releases/latest/download/Racquet-telefono.apk
+#   https://github.com/Otto23x/Pingy/releases/latest/download/Racquet-orologio.apk
+name: Racquet Android
+
+on:
+  push:
+    branches: [main, claude/ui-ux-redesign-2026-nq4c9f]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: racquet-android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      # Chiave di firma stabile, facoltativa: segreti RACQUET_KEYSTORE_BASE64, RACQUET_STORE_PASSWORD,
+      # RACQUET_KEY_ALIAS, RACQUET_KEY_PASSWORD. Senza, si usa una chiave di debug nuova a ogni compilazione.
+      - name: Chiave di firma
+        env:
+          KS: ${{ secrets.RACQUET_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/racquet.jks"
+            echo "RACQUET_KEYSTORE=$RUNNER_TEMP/racquet.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Test e compilazione
+        env:
+          RACQUET_STORE_PASSWORD: ${{ secrets.RACQUET_STORE_PASSWORD }}
+          RACQUET_KEY_ALIAS: ${{ secrets.RACQUET_KEY_ALIAS }}
+          RACQUET_KEY_PASSWORD: ${{ secrets.RACQUET_KEY_PASSWORD }}
+        run: ./gradlew :core:test :wear:assembleRelease :mobile:assembleRelease --console=plain
+      - name: Prepara i file
+        run: |
+          mkdir -p out
+          cp wear/build/outputs/apk/release/wear-release.apk out/Racquet-orologio.apk
+          cp mobile/build/outputs/apk/release/mobile-release.apk out/Racquet-telefono.apk
+      - name: Pubblica la versione
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: racquet-v0.1.${{ github.run_number }}
+          name: Racquet 0.1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: "true"
+          prerelease: false
+          body: |
+            Versione di prova di Racquet per Wear OS e telefono Android.
+            Racquet-telefono.apk va installato sul telefono, Racquet-orologio.apk sull'orologio.
+            Istruzioni: https://github.com/Otto23x/Pingy/blob/${{ github.sha }}/android/README.md
+          files: |
+            android/out/Racquet-telefono.apk
+            android/out/Racquet-orologio.apk

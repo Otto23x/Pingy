@@ -15,12 +15,32 @@ android {
         applicationId = "it.pingy.sport"
         minSdk = 30
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        // su GitHub ogni compilazione ha un numero più alto, così il telefono accetta l'aggiornamento
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionName = "0.1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+    }
+
+    /* Orologio e telefono devono avere la stessa firma per parlarsi. Se le variabili
+       RACQUET_KEYSTORE e RACQUET_* sono impostate (segreti di GitHub o computer locale) si usa
+       quella chiave; altrimenti la chiave di debug, uguale per le due app nella stessa
+       compilazione. Nessuna chiave sta nel repository. */
+    val keystore = System.getenv("RACQUET_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
+    signingConfigs {
+        if (keystore != null) create("racquet") {
+            storeFile = keystore
+            storePassword = System.getenv("RACQUET_STORE_PASSWORD")
+            keyAlias = System.getenv("RACQUET_KEY_ALIAS")
+            keyPassword = System.getenv("RACQUET_KEY_PASSWORD")
+        }
     }
 
     buildTypes {
-        release { isMinifyEnabled = false }
+        val signing = if (keystore != null) signingConfigs.getByName("racquet") else signingConfigs.getByName("debug")
+        debug { signingConfig = signing }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signing
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

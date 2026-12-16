@@ -1,52 +1,58 @@
-# Pingy Sport per Wear OS e telefono
+# Racquet
 
-App per smartwatch Wear OS (ping pong, tennis, padel, squash) e app compagna per telefono Android.
-Sull'orologio si segna solo chi vince il punto, e facoltativamente come è finito.
-Colpi, servizio, doppi falli, lunghezza degli scambi, battito e movimento arrivano da regole e sensori.
+App per smartwatch Wear OS e telefono Android, per ping pong, tennis, padel e squash.
+Sull'orologio segni solo chi vince il punto, e se vuoi come è finito.
+Colpi, servizio, doppi falli, scambi, battito e movimento arrivano da regole e sensori.
 
-## Struttura
+## Installare
 
-| Modulo | Contenuto |
-| --- | --- |
-| `core` | Kotlin puro, senza Android: regole dei quattro sport, deduzioni, rilevamento e classificazione dei colpi, statistiche, obiettivi, premi, suggerimenti. Ha i test. |
-| `wear` | App Wear OS (Compose for Wear OS): impostazione partita, due tocchi, annulla, sensori, vibrazioni, riscaldamento, esercizi, calibrazione. |
-| `mobile` | App telefono (Compose Material 3): partite, progressi, obiettivi e premi, suggerimenti, profilo. |
+Servono due file, sempre aggiornati all'ultima versione:
 
-Le due app hanno lo stesso `applicationId` (`it.pingy.sport`): è obbligatorio perché si parlino con il Wearable Data Layer.
-Devono anche essere firmate con la stessa chiave: compilandole dallo stesso computer la chiave di debug è la stessa.
+- Telefono: https://github.com/Otto23x/Pingy/releases/latest/download/Racquet-telefono.apk
+- Orologio: https://github.com/Otto23x/Pingy/releases/latest/download/Racquet-orologio.apk
 
-## Compilare
+Le due app si parlano solo se vengono dalla stessa versione, perché devono avere la stessa firma: scarica sempre entrambi i file insieme.
 
-Serve Android Studio (o JDK 17+ e Android SDK con la piattaforma 35).
+Per ora ogni versione ha una firma nuova: per aggiornare, disinstalla prima le due app. Le partite salvate sul telefono andrebbero perse, quindi conviene aspettare la chiave di firma stabile prima di usarla davvero (vedi "Per chi sviluppa").
 
-```bash
-cd android
-./gradlew :core:test                 # test della logica, anche senza Android SDK: PINGY_CORE_ONLY=1
-./gradlew :wear:assembleDebug        # wear/build/outputs/apk/debug/wear-debug.apk
-./gradlew :mobile:assembleDebug      # mobile/build/outputs/apk/debug/mobile-debug.apk
-```
+### Sul telefono
 
-## Installare sull'orologio
+1. Apri il link "Telefono" dal telefono e scarica il file.
+2. Aprilo dalle notifiche o dai download. La prima volta Android chiede di consentire l'installazione di app dal browser: consentila.
+3. Tocca Installa. Play Protect può avvisare che l'app non viene dal Play Store: scegli di installarla comunque.
 
-Vale per Galaxy Watch e OnePlus Watch 3. I nomi esatti dei menu possono cambiare con la versione del sistema.
+### Sull'orologio
 
-1. Sull'orologio: Impostazioni → Info sull'orologio → informazioni sul software, tocca 7 volte il numero di versione o di build. Compaiono le Opzioni sviluppatore.
-2. In Opzioni sviluppatore attiva Debug ADB e Debug wireless. L'orologio e il computer devono essere sulla stessa rete Wi-Fi.
-3. In Android Studio: Device Manager → Pair devices using Wi-Fi, oppure dal terminale `adb pair` e `adb connect` con indirizzo e codice mostrati dall'orologio.
-4. Avvia il modulo `wear` con l'orologio selezionato, oppure `adb -s <orologio> install wear-debug.apk`.
-5. Installa `mobile` sul telefono associato all'orologio, collegato via USB con il debug attivo.
+L'orologio non scarica file da un link: il file arriva dal telefono, via Wi-Fi. La preparazione si fa una volta sola. I nomi dei menu cambiano un po' tra Galaxy Watch e OnePlus Watch 3.
 
-Al primo avvio l'orologio chiede i permessi per battito, attività fisica e notifiche.
+1. **Attiva le opzioni sviluppatore.** Sull'orologio: Impostazioni → Informazioni sull'orologio → Informazioni sul software. Tocca 7 volte "Versione software" (Galaxy Watch) o "Numero build" (OnePlus Watch 3), finché compare il messaggio che le opzioni sviluppatore sono attive.
+2. **Attiva il debug via Wi-Fi.** Impostazioni → Opzioni sviluppatore: attiva "Debug ADB" e "Debug wireless". Orologio e telefono devono essere sulla stessa rete Wi-Fi.
+3. **Installa sul telefono un'app che invia file all'orologio**, per esempio "Wear Installer 2" o "Bugjaeger" dal Play Store.
+4. **Accoppia.** Sull'orologio, in "Debug wireless", tocca "Accoppia nuovo dispositivo": compaiono un indirizzo con porta e un codice. Inseriscili nell'app del telefono.
+5. **Installa.** Nell'app del telefono scegli il file Racquet-orologio.apk scaricato e avvia l'installazione.
+6. Finito: puoi spegnere "Debug wireless", che consuma batteria. Per gli aggiornamenti ripeti i passi 4 e 5, dopo aver disinstallato la versione precedente.
 
-## Come si usa
+Al primo avvio l'orologio chiede i permessi per battito, attività fisica e notifiche: concedili tutti.
 
-- **Partita**: sport → formato (preimpostati, compresi set corti, tie-break unico a 7 o 10, punto d'oro, super tie-break) → chi batte.
-- **Punto**: tocca la metà sinistra (tu) o destra (avversario). Se attivo, compare il "come": tuo vincente / errore forzato / errore gratuito, con le scritte già dal punto di vista giusto. Scompare da solo dopo qualche secondo.
-- **Annulla**: pressione lunga su una delle due metà. **Punteggio a vibrazione**: doppio tocco.
-- **Riscaldamento**: anello che si riempie con battito, regolarità dei colpi e tempo; poi "Gioca".
-- **Allenamento**: per esempio 50 rovesci, con conteggio, regolarità e velocità stimata.
-- **Calibrazione** (Impostazioni): 5 dritti e 5 rovesci a vuoto. Insegna all'orologio il verso dei tuoi colpi.
-- **Contribuisci al miglioramento**: ogni tanto, a fine punto, una sola domanda su un solo colpo incerto. Ogni risposta migliora il modello personale.
+## Usare l'orologio
+
+**La prima volta**: Impostazioni → scegli il polso dell'orologio e la mano della racchetta, poi "Calibra i colpi" (5 dritti e 5 rovesci a vuoto).
+I colpi si leggono solo se l'orologio sta sul braccio che impugna la racchetta.
+
+**Una partita**
+
+1. Partita → sport → formato → chi batte.
+2. Quando fai punto tu, tocca la metà **sinistra** dello schermo. Quando lo fa l'avversario, la metà **destra**.
+3. Se è attivo, compare "come è finito": vincente, errore forzato, errore gratuito, già scritti dal punto di vista giusto. Se non tocchi niente sparisce da solo.
+4. Hai sbagliato a segnare? **Tieni premuto** su una metà: l'ultimo punto viene annullato.
+5. **Doppio tocco**: l'orologio vibra il punteggio, senza guardarlo.
+6. Al cambio campo compare un riepilogo di tre righe.
+7. A fine partita compare il riepilogo: tocca Salva. Per fermarti prima, scorri da sinistra verso destra.
+
+**Riscaldamento**: l'anello si riempie con battito, regolarità dei colpi e tempo; quando è pieno sei pronto e tocchi "Gioca".
+**Allenamento**: scegli un esercizio, per esempio 50 rovesci; l'orologio conta i colpi e misura la regolarità.
+
+Le sessioni salvate arrivano all'app sul telefono appena orologio e telefono sono collegati.
 
 ## Cosa è stimato e cosa no
 
@@ -54,6 +60,25 @@ Al primo avvio l'orologio chiede i permessi per battito, attività fisica e noti
 - Servizio e risposta si deducono dalle regole: chi batte è noto, quindi il suo primo colpo è il servizio.
 - Doppio fallo: più servizi, nessun altro tuo colpo e punto all'avversario. Se segni "suo vincente" diventa risposta vincente avversaria.
 - La velocità è quella della racchetta, stimata come intervallo. Se il giroscopio arriva a fondo scala si mostra "oltre N km/h".
-- Smorzata, volée, controbalzo, pallonetto, bandeja: riconosciuti con una certezza mostrata, da migliorare con le risposte.
+- Smorzata, volée, controbalzo, pallonetto, bandeja: riconosciuti con una certezza mostrata, che migliora con le risposte a "contribuisci".
 - Focus e attacco/difesa sono indicatori, non misure.
 - Le soglie del rilevamento sono di partenza: vanno tarate con le registrazioni dei due orologi di prova.
+
+## Per chi sviluppa
+
+| Modulo | Contenuto |
+| --- | --- |
+| `core` | Kotlin puro, senza Android: regole dei quattro sport, deduzioni, colpi, statistiche, obiettivi, premi, suggerimenti. Ha i test. |
+| `wear` | App Wear OS (Compose for Wear OS). |
+| `mobile` | App telefono (Compose Material 3). |
+
+```bash
+cd android
+./gradlew :core:test                 # con PINGY_CORE_ONLY=1 gira anche senza Android SDK
+./gradlew :wear:assembleRelease :mobile:assembleRelease
+```
+
+Le due app hanno lo stesso `applicationId` (`it.pingy.sport`) e devono avere la stessa firma: lo richiede il Wearable Data Layer.
+Nessuna chiave sta nel repository. Senza configurazione si usa la chiave di debug, nuova a ogni compilazione su GitHub.
+Per una firma stabile (aggiornamenti senza disinstallare) crea una chiave e aggiungi in GitHub → Settings → Secrets and variables → Actions i segreti `RACQUET_KEYSTORE_BASE64` (il file .jks in base64), `RACQUET_STORE_PASSWORD`, `RACQUET_KEY_ALIAS`, `RACQUET_KEY_PASSWORD`. In locale bastano le variabili d'ambiente `RACQUET_KEYSTORE` (percorso del file) e le tre password.
+Ogni push su `android/` avvia la compilazione su GitHub (`.github/workflows/android.yml`) e pubblica una nuova versione.

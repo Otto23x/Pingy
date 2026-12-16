@@ -112,7 +112,7 @@ private fun Item(label: String, sub: String? = null, primary: Boolean = false, o
 /* ═══ Home ═══ */
 @Composable
 private fun Home(s: UiState) = Menu {
-    item { Title("Pingy Sport") }
+    item { Title("Racquet") }
     s.message?.let { m -> item { Note(m, Teal) } }
     if (Session.hasLive()) item { Item("Riprendi la partita", primary = true) { Session.go(Screen.LIVE) } }
     item { Item("Partita", "Segna i punti, al resto pensano i sensori", primary = !Session.hasLive()) { Session.chooseKind(SessionKind.MATCH); Session.go(Screen.SPORT) } }

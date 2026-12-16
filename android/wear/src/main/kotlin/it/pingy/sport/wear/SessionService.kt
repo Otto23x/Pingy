@@ -24,7 +24,7 @@ class SessionService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val n = Notification.Builder(this, CHANNEL)
-            .setContentTitle("Pingy Sport")
+            .setContentTitle("Racquet")
             .setContentText("Sessione in corso: sensori attivi")
             .setSmallIcon(R.drawable.ic_launcher)
             .setOngoing(true)
