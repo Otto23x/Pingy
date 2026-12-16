@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 2000" width="1024" height="1024">
+  <title>Racquet</title>
+  <rect width="2000" height="2000" fill="#0B0E11"/>
+  <g transform="translate(-23.5,-24)" fill="none" stroke="#D4F53C" stroke-width="70" stroke-linejoin="miter" stroke-linecap="butt">
+    <path d="M630,776.5 A393.5,466.5 0 1,1 1417,776.5 A393.5,466.5 0 1,1 630,776.5 Z"/>
+    <path d="M600,801.5 L809,801.5 L881,702 L985,909 L1345,477"/>
+    <path d="M697.5,1041.4 C820,1200 950,1330 953.5,1440"/>
+    <path d="M1349.5,1041.4 C1227,1200 1097,1330 1093.5,1440"/>
+    <path d="M1218,768 L1430,768 L1430,836 L1161,836 Z" fill="#D4F53C" stroke="none"/>
+    <path d="M919,1428 L1128,1428 L1128,1744 Q1128,1774 1098,1774 L949,1774 Q919,1774 919,1744 Z M988,1497 L1059,1497 L1059,1704 L988,1704 Z" fill="#D4F53C" fill-rule="evenodd" stroke="none"/>
+  </g>
+</svg>

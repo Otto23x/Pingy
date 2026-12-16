@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -232,7 +233,11 @@ private fun Clock(paused: Boolean, fontSize: Int, color: Color = RC.Text) {
 private fun Home(s: UiState) = Menu {
     item {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Racquet", fontSize = 22.sp, fontWeight = FontWeight.Black, color = RC.Volt)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_racquet_mark), contentDescription = null, tint = RC.Volt, modifier = Modifier.size(14.dp, 24.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Racquet", fontSize = 22.sp, fontWeight = FontWeight.Black, color = RC.Volt)
+            }
             Text("Segna i punti, al resto pensano i sensori", fontSize = 11.sp, color = RC.Muted, textAlign = TextAlign.Center)
         }
     }
@@ -251,7 +256,12 @@ private fun Welcome(s: UiState) {
     @Suppress("UNUSED_VARIABLE") val refresh = s.prefs
     val p = Session.profile
     Menu {
-        item { Text("Racquet", fontSize = 22.sp, fontWeight = FontWeight.Black, color = RC.Volt, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) }
+        item {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(painterResource(R.drawable.ic_racquet_mark), contentDescription = null, tint = RC.Volt, modifier = Modifier.size(20.dp, 34.dp))
+                Text("Racquet", fontSize = 20.sp, fontWeight = FontWeight.Black, color = RC.Volt)
+            }
+        }
         item { Note("Due domande e si gioca") }
         item { SectionLabel("Orologio al polso") }
         item { Item("Sinistro", icon = if (p.wrist == Wrist.LEFT) RIcons.Check else null, primary = p.wrist == Wrist.LEFT) { Session.updateProfile { it.copy(wrist = Wrist.LEFT) } } }

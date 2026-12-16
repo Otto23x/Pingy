@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo il simbolo, ritagliato: per notifiche e intestazioni (si colora con il tint). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="14dp" android:height="24dp"
+    android:viewportWidth="900" android:viewportHeight="1540">
+    <group android:translateX="-573.5" android:translateY="-254">
+        <path android:pathData="M630,776.5 A393.5,466.5 0 1,1 1417,776.5 A393.5,466.5 0 1,1 630,776.5 Z" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="70" android:strokeLineJoin="miter" android:strokeLineCap="butt" android:strokeMiterLimit="4" />
+        <path android:pathData="M600,801.5 L809,801.5 L881,702 L985,909 L1345,477" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="70" android:strokeLineJoin="miter" android:strokeLineCap="butt" android:strokeMiterLimit="4" />
+        <path android:pathData="M1218,768 L1430,768 L1430,836 L1161,836 Z" android:fillColor="#FFFFFFFF" android:fillType="nonZero" />
+        <path android:pathData="M697.5,1041.4 C820,1200 950,1330 953.5,1440" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="70" android:strokeLineJoin="miter" android:strokeLineCap="butt" android:strokeMiterLimit="4" />
+        <path android:pathData="M1349.5,1041.4 C1227,1200 1097,1330 1093.5,1440" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="70" android:strokeLineJoin="miter" android:strokeLineCap="butt" android:strokeMiterLimit="4" />
+        <path android:pathData="M919,1428 L1128,1428 L1128,1744 Q1128,1774 1098,1774 L949,1774 Q919,1774 919,1744 Z M988,1497 L1059,1497 L1059,1704 L988,1704 Z" android:fillColor="#FFFFFFFF" android:fillType="evenOdd" />
+    </group>
+</vector>

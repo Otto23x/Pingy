@@ -58,6 +58,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -241,6 +242,9 @@ private fun MatchList(list: List<MatchRecord>, onOpen: (String) -> Unit) = Page(
 
 @Composable
 private fun EmptyMatches() = Section("Ancora nessuna partita", icon = RIcons.Watch) {
+    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+        Icon(painterResource(R.drawable.ic_racquet_mark), contentDescription = null, tint = Tone.me, modifier = Modifier.size(42.dp, 72.dp))
+    }
     Text("Le partite giocate con l'orologio arrivano qui da sole, via Bluetooth.", style = MaterialTheme.typography.bodyMedium)
     Spacer(Modifier.height(10.dp))
     val steps = listOf(

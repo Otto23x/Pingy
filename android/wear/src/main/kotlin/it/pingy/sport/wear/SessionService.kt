@@ -26,7 +26,7 @@ class SessionService : Service() {
         val n = Notification.Builder(this, CHANNEL)
             .setContentTitle("Racquet")
             .setContentText("Sessione in corso: sensori attivi")
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_racquet_mark)
             .setOngoing(true)
             .setContentIntent(open)
             .build()
