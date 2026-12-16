@@ -23,7 +23,7 @@ Dalla versione 0.1.3 le app sono firmate con una chiave stabile: gli aggiornamen
 
 ### Sull'orologio
 
-L'orologio non scarica file da un link: il file arriva dal telefono, via Wi-Fi. La preparazione si fa una volta sola. I nomi dei menu cambiano un po' tra Galaxy Watch e OnePlus Watch 3.
+L'orologio non scarica file da un link: il file arriva dal telefono, via Wi-Fi. Il Wi-Fi serve solo per installare, a casa: in campo l'app non usa nessuna rete e passa le partite al telefono via Bluetooth. Se a casa non hai il Wi-Fi, va bene anche l'hotspot del telefono. La preparazione si fa una volta sola. I nomi dei menu cambiano un po' tra Galaxy Watch e OnePlus Watch 3.
 
 1. **Attiva le opzioni sviluppatore.** Sull'orologio: Impostazioni → Informazioni sull'orologio → Informazioni sul software. Tocca 7 volte "Versione software" (Galaxy Watch) o "Numero build" (OnePlus Watch 3), finché compare il messaggio che le opzioni sviluppatore sono attive.
 2. **Attiva il debug via Wi-Fi.** Impostazioni → Opzioni sviluppatore: attiva "Debug ADB" e "Debug wireless". Orologio e telefono devono essere sulla stessa rete Wi-Fi.
