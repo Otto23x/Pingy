@@ -11,9 +11,9 @@ Servono due file, sempre aggiornati all'ultima versione:
 - Telefono: https://github.com/Otto23x/Pingy/releases/latest/download/Racquet-telefono.apk
 - Orologio: https://github.com/Otto23x/Pingy/releases/latest/download/Racquet-orologio.apk
 
-Le due app si parlano solo se vengono dalla stessa versione, perché devono avere la stessa firma: scarica sempre entrambi i file insieme.
+Le due app sono firmate con la stessa chiave, così si possono parlare. Quando aggiorni, scarica sempre entrambi i file insieme.
 
-Per ora ogni versione ha una firma nuova: per aggiornare, disinstalla prima le due app. Le partite salvate sul telefono andrebbero perse, quindi conviene aspettare la chiave di firma stabile prima di usarla davvero (vedi "Per chi sviluppa").
+Dalla versione 0.1.3 le app sono firmate con una chiave stabile: gli aggiornamenti si installano sopra la versione precedente e le partite salvate restano. Se hai una versione più vecchia (0.1.2 o precedenti), disinstallala una sola volta, dal telefono e dall'orologio, prima di installare quella nuova.
 
 ### Sul telefono
 
@@ -30,7 +30,7 @@ L'orologio non scarica file da un link: il file arriva dal telefono, via Wi-Fi. 
 3. **Installa sul telefono un'app che invia file all'orologio**, per esempio "Wear Installer 2" o "Bugjaeger" dal Play Store.
 4. **Accoppia.** Sull'orologio, in "Debug wireless", tocca "Accoppia nuovo dispositivo": compaiono un indirizzo con porta e un codice. Inseriscili nell'app del telefono.
 5. **Installa.** Nell'app del telefono scegli il file Racquet-orologio.apk scaricato e avvia l'installazione.
-6. Finito: puoi spegnere "Debug wireless", che consuma batteria. Per gli aggiornamenti ripeti i passi 4 e 5, dopo aver disinstallato la versione precedente.
+6. Finito: puoi spegnere "Debug wireless", che consuma batteria. Per gli aggiornamenti ripeti i passi 4 e 5: la nuova versione si installa sopra quella vecchia.
 
 Al primo avvio l'orologio chiede i permessi per battito, attività fisica e notifiche: concedili tutti.
 
